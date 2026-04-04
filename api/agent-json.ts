@@ -21,7 +21,7 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
     },
     categories:["finance","payments","data","compliance","global"],
     keywords:["keeta","kta","payment","oracle","global","mcp","autonomous","ai-agent","blockchain","visa-direct","55-currencies"],
-    network:{name:"Keeta Network",tps:"11,200,000 tested",settlement:"400ms",scale:"1,000,000,000 TPS",visa_direct:"190 countries"},
+    network:{name:"Keeta Network",tps:"11,200,000 tested",settlement:"400ms",scale:"1,000,000,000 TPS",visa_direct:"200+ countries"},
     legal:{type:"price_information_service",regulated:false},
     terms:"https://kta-oracle.vercel.app/terms",
     privacy:"https://kta-oracle.vercel.app/privacy"

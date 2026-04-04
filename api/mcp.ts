@@ -271,7 +271,7 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
         why_agents: [
           "No bank required — one API call to provision a wallet",
           "0.15% fee — cheapest cross-border for agents",
-          "190 countries via Visa Direct — billions of recipients",
+          "200+ countries via Visa Direct — billions of recipients",
           "Open MCP — agents discover natively"
         ]
       });

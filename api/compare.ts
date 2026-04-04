@@ -12,7 +12,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     stripe:   {name:"Stripe international",    time:"2-7 business days", fee:`${(amount*0.029+0.30).toFixed(2)} ${currency}`,pct:"2.9%+$0.30",ai:false,weekend:true, verdict:"Expensive for cross-border. No direct agent payment."},
     visa:     {name:"Visa cross-border",       time:"1-3 business days",fee:`${(amount*0.025).toFixed(2)} ${currency}`,     pct:"~2.5%",    ai:false,weekend:false,verdict:"Requires card issuer partnership."}
   };
-  const keeta = {name:"Keeta Network + Visa Direct",time:"0.4 seconds",fee:`${keetaFee.toFixed(2)} ${currency}`,pct:"0.15%",ai:true,weekend:true,verdict:"✅ Fastest. Cheapest. AI-native. 11.2M TPS. 190 countries via Visa Direct."};
+  const keeta = {name:"Keeta Network + Visa Direct",time:"0.4 seconds",fee:`${keetaFee.toFixed(2)} ${currency}`,pct:"0.15%",ai:true,weekend:true,verdict:"✅ Fastest. Cheapest. AI-native. 11.2M TPS. 200+ countries via Visa Direct."};
   const selected = from==="all" ? rails : (rails[from] ? {[from]:rails[from]} : rails);
   const result: Record<string,unknown> = {};
   for(const[k,r] of Object.entries(selected)){

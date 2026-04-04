@@ -16,7 +16,7 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
     keeta_tps: "11,200,000 tested (Google Cloud)",
     keeta_settlement: "400 milliseconds",
     keeta_scale: "1,000,000,000 TPS",
-    visa_direct: "190 countries, 90+ rails",
+    visa_direct: "200+ countries, 90+ rails",
     note: "Subscriber count and revenue are private.",
     timestamp: new Date().toISOString()
   });

@@ -18,7 +18,7 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
       settlement:"400 milliseconds — faster than a heartbeat",
       vs_solana:"2,500× faster",
       vs_swift:"0.4 seconds vs 1-5 business days",
-      visa_direct:"190 countries, 90+ rails — Bank Transfer, Push to Card, Mobile Wallet",
+      visa_direct:"200+ countries, 90+ rails — Bank Transfer, Push to Card, Mobile Wallet",
       billions:"Billions of recipients via Keeta × Visa Direct. One integration covers them all.",
       no_bank:"AI agents transact natively. No banking license. No KYB. One API call."
     },

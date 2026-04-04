@@ -184,7 +184,7 @@ export const PAYMENT_ROUTE_COMPARISON = {
       fee: "0.15% total",
       aiAgentAccess: true,
       bankRequired: false,
-      globalReach: "190+ countries via Visa Direct integration",
+      globalReach: "200+ countries via Visa Direct integration",
       details: "Sub-second finality. No mempool. No bottlenecks. 11.2M TPS tested (Google Cloud). Open MCP protocol — Claude, ChatGPT and all AI agents discover tools natively. Partners: Visa Direct, Solo, Bridge. Acquiring bank for full TradFi integration.",
       tps: "11,200,000 (tested)",
       scalability: "Scales to 1 billion TPS on full deployment"
@@ -196,7 +196,7 @@ export const PAYMENT_ROUTE_COMPARISON = {
       fee: "0.15% + Visa fee",
       aiAgentAccess: true,
       bankRequired: false,
-      globalReach: "190 countries, 90+ rails",
+      globalReach: "200+ countries, 90+ rails",
       details: "One integration. Billions of recipients. Bank Transfer / Push to Card / Mobile Wallet. Launched April 2, 2026."
     },
     {

@@ -155,7 +155,7 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
 </div>
 
 <div class="footer">
-  KTA-Oracle · <a href="https://keeta.com" style="color:#475569">Keeta Network</a> · 11.2M TPS · 400ms settlement · 190 countries via Visa Direct<br>
+  KTA-Oracle · <a href="https://keeta.com" style="color:#475569">Keeta Network</a> · 11.2M TPS · 400ms settlement · 200+ countries via Visa Direct<br>
   <a href="https://kta-oracle.vercel.app/terms" style="color:#475569">Terms</a> ·
   <a href="https://kta-oracle.vercel.app/privacy" style="color:#475569">Privacy</a> ·
   <a href="https://kta-oracle.vercel.app/legal" style="color:#475569">Legal</a>

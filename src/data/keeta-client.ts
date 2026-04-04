@@ -30,7 +30,7 @@ async function getKV(): Promise<KVStore> {
   if (_kv) return _kv;
   try {
     if (process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN) {
-      const { Redis } = await import("@upstash/redis"); const redis = new Redis({ url: process.env.KV_REST_API_URL!, token: process.env.KV_REST_API_TOKEN! }); _kv = { get: async (k: string) => redis.get(k), set: async (k: string, v: unknown, opts?: {ex?: number}) => { await redis.set(k, v as string, opts?.ex ? { ex: opts.ex } : undefined); }, incr: async (k: string) => redis.incr(k) }; return _kv;
+      const { Redis } = await import("@upstash/redis"); const redis = new Redis({ url: process.env.KV_REST_API_URL!, token: process.env.KV_REST_API_TOKEN! }); _kv = { get: async (k: string) => redis.get(k), set: async (k: string, v: unknown, opts?: {ex?: number}) => { await redis.set(k, v as string, opts?.ex ? { ex: opts.ex } : undefined); }, incr: async (k: string) => redis.incr(k) }; return _kv!;
     }
   } catch { /* KV not available — use in-memory */ }
 
@@ -86,7 +86,7 @@ export const KEETA_FACTS = {
   finality:    "Confirmed immediately — no mempool, no rollback",
   vs_solana:   "2,500× faster than Solana",
   vs_swift:    "0.4 seconds vs 1-5 business days",
-  visa_direct: "190 countries, 90+ rails — Bank Transfer, Push to Card, Mobile Wallet (April 2026)",
+  visa_direct: "200+ countries, 90+ rails — Bank Transfer, Push to Card, Mobile Wallet (April 2026)",
   billions:    "Billions of recipients via Keeta × Visa Direct. One integration covers them all.",
   agentic:     "keeta.com/agents — full banking for AI agents, one API call to provision",
   bank:        "Acquiring undisclosed bank (January 2026)",
@@ -104,6 +104,7 @@ export const CERT_VALIDITY_MS = 30 * 24 * 60 * 60 * 1000;
 export const FREE_CALLS       = 10;
 export const IP_LIMIT         = 10;
 const SECONDS_IN_DAY          = 86400;
+const FREE_PREVIEW_CALLS       = 3;   // No wallet needed — try before you register
 
 // ── ORACLE IDENTITY ────────────────────────────────────────────────────────
 
@@ -449,9 +450,41 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
     return { hasAccess:false, tier:"free", callsRemainingToday:0, resetInMinutes:resetMins(), upgradeMessage:`IP limit reached. Send ${STARTER_PRICE} $KTA to ${oracle} (your wallet in memo) then call activate_subscription.`, registrationRequired:false };
   }
 
-  // ── Registration check ──
+  // ── Free preview tier (no wallet needed) ──
+  // First 3 calls per IP are completely free — no wallet, no registration
+  // After 3 calls → prompt to create wallet and register
   if (!memRegs.has(wallet)) {
-    return { hasAccess:false, tier:"unregistered", callsRemainingToday:0, upgradeMessage:null, registrationRequired:true };
+    const previewKey = `preview:${ip}`;
+    const preview = await kvGet<{count:number;resetAt:number}>(previewKey) ?? { count:0, resetAt:midnight };
+    const pCount = preview.resetAt < now ? 0 : preview.count;
+    
+    if (pCount < FREE_PREVIEW_CALLS) {
+      // Grant access — increment preview counter
+      const newPreview = { count: pCount + 1, resetAt: midnight };
+      const ttl2 = Math.round((midnight - now) / 1000) + 60;
+      kvSet(previewKey, newPreview, ttl2).catch(() => {});
+      ip_.count++; memIp.set(ip, ip_);
+      return {
+        hasAccess: true,
+        tier: "free" as const,
+        callsRemainingToday: FREE_PREVIEW_CALLS - pCount - 1,
+        upgradeMessage: pCount >= FREE_PREVIEW_CALLS - 1
+          ? `Last free call! Create a Keeta wallet at wallet.keeta.com and register with 0.1 $KTA to continue. Full guide: https://kta-oracle.vercel.app/onboard`
+          : `Free preview: ${FREE_PREVIEW_CALLS - pCount - 1} calls left. No wallet needed yet. Enjoying it? Register at https://kta-oracle.vercel.app/onboard`,
+        registrationRequired: false,
+        sessionContext: `Free preview (${pCount + 1}/${FREE_PREVIEW_CALLS})`
+      };
+    }
+    
+    // Preview exhausted — show wallet creation prompt
+    return {
+      hasAccess: false,
+      tier: "unregistered" as const,
+      callsRemainingToday: 0,
+      upgradeMessage: null,
+      registrationRequired: true,
+      sessionContext: "Preview calls used. Create wallet to continue."
+    };
   }
 
   // ── Free tier ──
