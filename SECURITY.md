@@ -2,7 +2,7 @@
 
 ## Reporting a Vulnerability
 
-Contact: Keeta Discord — #builders channel (mention KTA-Oracle)
+Contact: https://x.com — https://x.com/Elemzir (mention KTA-Oracle)
 
 Please include: description, steps to reproduce, potential impact.
 We acknowledge within 48 hours. We credit you publicly if desired.
