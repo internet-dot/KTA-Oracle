@@ -27,7 +27,8 @@
         <a href="https://kta-oracle.vercel.app/news/latest"><b>📰 Latest News</b></a><br><br>
         <a href="https://kta-oracle.vercel.app/rails"><b>🛤️ Rails Info</b></a><br><br>
         <a href="https://kta-oracle.vercel.app/discover"><b>🔍 Discover</b></a>
-        <br><br>
+        <br>
+        <img align="right" width="1000" height="1" src="https://github.com/user-attachments/assets/00000000-0000-0000-0000-000000000000">
       </blockquote>
     </td>
   </tr>
