@@ -19,12 +19,12 @@
 <div align="left">
 <blockquote>
 <br>
-<a href="https://kta-oracle.vercel.app/rate?currency=USD"><b>📈 Live Rates</b></a><br><br>
-<a href="https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd"><b>💸 Compare SWIFT vs Keeta</b></a><br><br>
-<a href="https://kta-oracle.vercel.app/whale/alerts"><b>🐋 Whale Alerts</b></a><br><br>
-<a href="https://kta-oracle.vercel.app/news/latest"><b>📰 Latest News</b></a><br><br>
-<a href="https://kta-oracle.vercel.app/rails"><b>🛤️ Rails Info</b></a><br><br>
-<a href="https://kta-oracle.vercel.app/discover"><b>🔍 Discover</b></a>
+<a href="https://kta-oracle.vercel.app/rate?currency=USD">📈 <b>Live Rates</b></a><br>
+<a href="https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd">💸 <b>Compare SWIFT vs Keeta</b></a><br>
+<a href="https://kta-oracle.vercel.app/whale/alerts">🐋 <b>Whale Alerts</b></a><br>
+<a href="https://kta-oracle.vercel.app/news/latest">📰 <b>Latest News</b></a><br>
+<a href="https://kta-oracle.vercel.app/rails">🛤️ <b>Rails Info</b></a><br>
+<a href="https://kta-oracle.vercel.app/discover">🔍 <b>Discover</b></a>
 <br><br>
 </blockquote>
 </div>
