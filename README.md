@@ -16,16 +16,16 @@
 ## Try free right now — no wallet needed
 
 
-<table>
+<table width="100%">
   <tr>
     <td>
       <ul>
-        <li><a href="https://kta-oracle.vercel.app/rate?currency=USD">Live Rates</a></li>
-        <li><a href="https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd">Compare SWIFT vs Keeta</a></li>
-        <li><a href="https://kta-oracle.vercel.app/whale/alerts">Whale Alerts</a></li>
-        <li><a href="https://kta-oracle.vercel.app/news/latest">Latest News</a></li>
-        <li><a href="https://kta-oracle.vercel.app/rails">Rails Info</a></li>
-        <li><a href="https://kta-oracle.vercel.app/discover">Discover</a></li>
+        <li><a href="https://kta-oracle.vercel.app/rate?currency=USD"><b>Live Rates</b></a></li>
+        <li><a href="https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd"><b>Compare SWIFT vs Keeta</b></a></li>
+        <li><a href="https://kta-oracle.vercel.app/whale/alerts"><b>Whale Alerts</b></a></li>
+        <li><a href="https://kta-oracle.vercel.app/news/latest"><b>Latest News</b></a></li>
+        <li><a href="https://kta-oracle.vercel.app/rails"><b>Rails Info</b></a></li>
+        <li><a href="https://kta-oracle.vercel.app/discover"><b>Discover</b></a></li>
       </ul>
     </td>
   </tr>
