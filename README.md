@@ -1,6 +1,6 @@
 # KTA-Oracle
 
-> **Send money anywhere on earth in 0.4 seconds.**  
+> **Send money anywhere on earth in 0.4 seconds.**
 > **No bank account. No approval. Just $KTA.**
 
 [![Status](https://img.shields.io/badge/Status-Live-brightgreen)](https://kta-oracle.vercel.app)
@@ -10,107 +10,175 @@
 
 ---
 
-## Live
+## Try it free right now — no wallet needed
+
+Open your browser and paste any of these:
 
 ```
-GET /rate?currency=USD          → Live $KTA/USD rate
-GET /rate?currency=EUR          → Live $KTA/EUR rate
-GET /compare?from=swift         → SWIFT vs Keeta. Real numbers.
-GET /compare?from=stripe        → Stripe vs Keeta.
-GET /discover                   → Full self-introduction
-GET /identity                   → Proof of Personality
-GET /stats                      → Live oracle stats
-GET /widget.js                  → Embed on any website
-GET /embed?currency=USD         → iFrame rate widget
-GET /.well-known/agent.json     → Agent identity card
-GET /tools                      → All 12 tools
-GET /terms                      → Terms of Service
-GET /privacy                    → Privacy Policy
+https://kta-oracle.vercel.app/rate?currency=USD
+https://kta-oracle.vercel.app/rate?currency=EUR
+https://kta-oracle.vercel.app/rate?currency=SEK
+https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd
+https://kta-oracle.vercel.app/discover
+https://kta-oracle.vercel.app/heartbeat
 ```
+
+**SWIFT charges $1,050 to send $50,000. Keeta charges $75. Settles in 0.4 seconds.**
+
+---
+
+## Connect to your AI — free trial
+
+### Claude (browser + mobile)
+
+1. Go to [claude.ai](https://claude.ai) → Settings → Connectors
+2. Click **Add custom connector**
+3. Name: `KTA-Oracle`
+4. URL: `https://kta-oracle.vercel.app/sse`
+5. Click Add
+
+Then ask Claude anything:
+```
+"What is KTA worth in SEK right now?"
+"Compare sending $10,000 via SWIFT vs Keeta"
+"How do I send money to Japan with the lowest fee?"
+"What currencies does KTA-Oracle support?"
+```
+
+---
+
+### ChatGPT (Custom GPT)
+
+1. Go to [chat.openai.com](https://chat.openai.com) → Explore GPTs → Create
+2. Click **Configure** → **Add Action**
+3. Click **Import from URL**
+4. Paste: `https://kta-oracle.vercel.app/openapi.json`
+5. Save and test
+
+Ask your GPT:
+```
+"Get me the live KTA to EUR rate"
+"Show me how much SWIFT vs Keeta costs for $25,000"
+"What is the best time to convert KTA to JPY?"
+```
+
+---
+
+### Gemini / Grok / Any AI
+
+Use the REST API directly — no setup needed:
+
+```bash
+# Live rate
+curl https://kta-oracle.vercel.app/rate?currency=USD
+
+# Compare SWIFT vs Keeta for $50,000
+curl "https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd"
+
+# All 55 currencies at once
+curl https://kta-oracle.vercel.app/rate?currency=ALL
+
+# Full oracle introduction
+curl https://kta-oracle.vercel.app/discover
+```
+
+In Gemini or Grok — paste the URL and ask the AI to fetch and explain the result.
+
+---
+
+### Developer / API
+
+```bash
+# MCP over HTTP (JSON-RPC)
+curl -X POST https://kta-oracle.vercel.app/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","method":"tools/list","id":1}'
+
+# SSE stream for MCP clients
+curl https://kta-oracle.vercel.app/sse
+```
+
+---
+
+## Get full access — create a Keeta wallet
+
+**[→ Full onboarding guide: kta-oracle.vercel.app/onboard](https://kta-oracle.vercel.app/onboard)**
+
+| Tier | Price | Calls |
+|------|-------|-------|
+| Registration | 0.1 $KTA one-time | 10/day free |
+| Starter | 0.5 $KTA / 30 days | 50/day |
+| Pro | 5 $KTA / month | Unlimited |
+
+1. Create wallet at [wallet.keeta.com](https://wallet.keeta.com)
+2. Buy $KTA on [Coinbase](https://coinbase.com) or [Kraken](https://kraken.com)
+3. Send to oracle wallet (address in `/discover`)
+4. Call `activate_subscription` — access granted instantly
 
 ---
 
 ## Why Keeta
 
 ```
-11,200,000 TPS  tested — Google Cloud + Chainspect verified
+11,200,000 TPS  tested — Google Cloud + Chainspect (June 2025)
 1,000,000,000   scales to 1 billion TPS
-400 ms          final settlement
+400 ms          final settlement — no mempool, no rollback
 2,500×          faster than Solana
 190 countries   Visa Direct: Bank Transfer · Push to Card · Mobile Wallet
 Billions        of recipients. One integration covers them all.
-No bank         AI agents transact natively. One API call to provision.
 ```
 
 ---
 
-## Pricing
+## All live endpoints
 
-| Tier | Price | Calls |
-|------|-------|-------|
-| Registration | 0.1 $KTA one-time | 10/day |
-| Starter | 0.5 $KTA / 30 days | 50/day |
-| Pro | 5 $KTA / month | Unlimited |
-
-Send $KTA to oracle wallet. Include your wallet in memo. Call `activate_subscription`. Done. No human needed.
+```
+GET /                          Status + live rates
+GET /rate?currency=USD         Live $KTA rate + quality score
+GET /compare?from=swift        SWIFT vs Keeta — real fee numbers
+GET /discover                  Full oracle self-introduction
+GET /identity                  Proof of Personality
+GET /stats                     Live oracle stats
+GET /tools                     All 12 tools listed
+GET /widget.js                 Embed on any website
+GET /embed?currency=USD        iFrame rate widget
+GET /onboard                   Wallet creation guide
+GET /sse                       MCP SSE stream (Claude connector)
+POST /mcp                      MCP JSON-RPC (all AIs)
+GET /.well-known/agent.json    Agent identity card
+GET /openapi.json              OpenAPI spec (ChatGPT actions)
+GET /heartbeat                 Health check
+```
 
 ---
 
-## Connect
-
-```json
-{
-  "mcpServers": {
-    "KTA-Oracle": {
-      "command": "node",
-      "args": ["/path/to/KTA-Oracle/dist/index.js"],
-      "env": { "KEETA_SEED": "your_seed_here" }
-    }
-  }
-}
-```
-
-```bash
-npm install && npm run build && npm start
-```
-
-Full guide: `DEPLOYMENT-GUIDE.txt`
-
----
-
-## Embed on Your Website
+## Embed on your website
 
 ```html
 <script src="https://kta-oracle.vercel.app/widget.js"></script>
 <div class="kta-oracle-widget" data-currency="USD"></div>
-<div class="kta-oracle-widget" data-currency="EUR" data-theme="dark"></div>
-```
-
-Or iFrame:
-```html
-<iframe src="https://kta-oracle.vercel.app/embed?currency=USD" width="280" height="120" frameborder="0"></iframe>
+<div class="kta-oracle-widget" data-currency="SEK" data-theme="dark"></div>
 ```
 
 ---
 
-## Agent Marketplaces
+## Marketplaces
 
 | Platform | Link |
 |----------|------|
-| Agentverse | [agentverse.ai](https://agentverse.ai) |
-| mcp.so | [mcp.so/submit](https://mcp.so/submit) |
+| Smithery | [smithery.ai → KTA-Oracle](https://smithery.ai) |
+| mcp.so | [mcp.so](https://mcp.so) |
 | Glama | [glama.ai/mcp/servers](https://glama.ai/mcp/servers) |
-| Smithery | [smithery.ai](https://smithery.ai) |
 | PulseMCP | [pulsemcp.com](https://pulsemcp.com) |
-| LangChain Hub | [hub.langchain.com](https://hub.langchain.com) |
+| Agentverse | [agentverse.ai](https://agentverse.ai) |
 
 ---
 
 ## Legal
 
-Price information service. Never regulated in any jurisdiction.  
+Price information service. Never regulated in any jurisdiction.
 [Terms](https://kta-oracle.vercel.app/terms) · [Privacy](https://kta-oracle.vercel.app/privacy) · [Legal](https://kta-oracle.vercel.app/legal) · [Security](./SECURITY.md)
 
 ---
 
-*KTA-Oracle · [Keeta Network](https://keeta.com) · [MCP](https://modelcontextprotocol.io)*
+*KTA-Oracle · [Keeta Network](https://keeta.com) · [MCP Protocol](https://modelcontextprotocol.io)*
