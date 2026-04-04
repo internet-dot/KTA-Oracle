@@ -9,6 +9,8 @@
 [![Countries](https://img.shields.io/badge/Countries-200+-orange)](https://keeta.com)
 [![MCP](https://img.shields.io/badge/Protocol-Open_MCP-purple)](https://modelcontextprotocol.io)
 
+📖 **[Full command reference → HOW-TO-USE.md](./HOW-TO-USE.md)**
+
 ---
 
 ## Try free right now — no wallet needed
@@ -32,8 +34,8 @@ https://kta-oracle.vercel.app/discover
 55+ currency rates    Real-time $KTA rates with quality scoring
 Whale detector        Monitor large $KTA movements on-chain
 Payment comparison    Keeta vs SWIFT vs Stripe vs Visa — real fees
-Rails database        All confirmed Keeta rails with sources
-News feed             Keeta announcements and market updates
+Rails database        All confirmed Keeta rails — sourced and verified
+News feed             Keeta announcements and live market data
 Compliance data       Deep: SE/NO/DK/FI/IS/FO. Standard: EU/UK/US
 Entity validation     Business number validation worldwide
 Agent onboarding      Create Keeta wallet — working code included
@@ -62,6 +64,7 @@ https://kta-oracle.vercel.app/openapi.json
 curl https://kta-oracle.vercel.app/rate?currency=USD
 curl "https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd"
 curl https://kta-oracle.vercel.app/whale/alerts
+curl https://kta-oracle.vercel.app/news/latest
 ```
 
 ### Claude Desktop
@@ -77,9 +80,13 @@ curl https://kta-oracle.vercel.app/whale/alerts
 }
 ```
 
-### Developer / API
+### Smithery (one click)
+```
+smithery.ai → search KTA-Oracle → Connect to Claude
+```
+
+### Developer / MCP JSON-RPC
 ```bash
-# MCP JSON-RPC
 curl -X POST https://kta-oracle.vercel.app/mcp \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","method":"tools/list","id":1}'
@@ -95,7 +102,7 @@ curl -X POST https://kta-oracle.vercel.app/mcp \
 400 ms            Final settlement — no mempool, no rollback
 200+ countries    Via Visa Direct — Bank Transfer, Card, Mobile Wallet
 90+ fiat rails    ACH, Wire, Visa Direct, and expanding
-22+ currencies    Tokenized fiat on-chain 1:1 backed
+23 tokens         Tokenized fiat currencies on-chain 1:1 backed
 Atomic swaps      Any two assets — trustless, instant
 Bank acquisition  Announced January 2026
 Eric Schmidt      Backed — $20M raised
@@ -117,24 +124,27 @@ Eric Schmidt      Backed — $20M raised
 ## All endpoints
 
 ```
-GET /                   Live status + rates + market data
-GET /rate?currency=USD  Live $KTA rate with quality score
-GET /compare?from=swift Payment rail comparison
-GET /whale/alerts       Whale detector — large $KTA movements
-GET /news/latest        Keeta news and market updates
-GET /rails              All confirmed Keeta rails
-GET /discover           Full oracle introduction
-GET /identity           Proof of Personality
-GET /stats              Live oracle stats
-GET /onboard            Wallet creation guide
-GET /donate             Support the oracle
-GET /widget.js          Embed on any website
-GET /embed?currency=USD iFrame rate widget
-GET /sse                MCP SSE stream (Claude connector)
-POST /mcp               MCP JSON-RPC (all AIs)
+GET /                     Live status + rates + market data
+GET /rate?currency=USD    Live $KTA rate with quality score
+GET /compare?from=swift   Payment rail comparison
+GET /whale/alerts         Whale detector — large $KTA movements
+GET /news/latest          Keeta news and market updates
+GET /rails                All confirmed Keeta rails (sourced)
+GET /discover             Full oracle introduction
+GET /identity             Proof of Personality
+GET /stats                Live oracle stats
+GET /onboard              Wallet creation guide
+GET /donate               Support the oracle
+GET /widget.js            Embed on any website
+GET /embed?currency=USD   iFrame rate widget
+GET /sse                  MCP SSE stream (Claude connector)
+POST /mcp                 MCP JSON-RPC (all AIs)
 GET /.well-known/agent.json   Agent identity
-GET /openapi.json       OpenAPI spec (ChatGPT)
-GET /heartbeat          Health check
+GET /openapi.json         OpenAPI spec (ChatGPT)
+GET /heartbeat            Health check
+GET /terms                Terms of Service
+GET /privacy              Privacy Policy
+GET /legal                Legal declaration
 ```
 
 ---
@@ -178,5 +188,7 @@ keeta_aab4y4nd5ug4nnzjtp5fslfsrdv7pnxfbeexafwolqs4mgxrb2ppontfqb64tzi
 
 Price information service. Never regulated in any jurisdiction.
 [Terms](https://kta-oracle.vercel.app/terms) · [Privacy](https://kta-oracle.vercel.app/privacy) · [Legal](https://kta-oracle.vercel.app/legal) · [Security](./SECURITY.md)
+
+---
 
 *KTA-Oracle · [Keeta Network](https://keeta.com) · [MCP Protocol](https://modelcontextprotocol.io) · [GitHub](https://github.com/Elemzir/KTA-Oracle)*
