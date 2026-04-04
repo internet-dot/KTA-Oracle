@@ -16,19 +16,19 @@
 ## Try free right now — no wallet needed
 
 
-<div align="left">
-<blockquote>
-<br>
-<a href="https://kta-oracle.vercel.app/rate?currency=USD">📈 <b>Live Rates</b></a><br>
-<a href="https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd">💸 <b>Compare SWIFT vs Keeta</b></a><br>
-<a href="https://kta-oracle.vercel.app/whale/alerts">🐋 <b>Whale Alerts</b></a><br>
-<a href="https://kta-oracle.vercel.app/news/latest">📰 <b>Latest News</b></a><br>
-<a href="https://kta-oracle.vercel.app/rails">🛤️ <b>Rails Info</b></a><br>
-<a href="https://kta-oracle.vercel.app/discover">🔍 <b>Discover</b></a>
-<br><br>
-</blockquote>
-</div>
+> [📈 **Live Rates**](https://kta-oracle.vercel.app/rate?currency=USD) | [💸 **Compare SWIFT**](https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd) | [🐋 **Whale Alerts**](https://kta-oracle.vercel.app/whale/alerts)
+>
+> [📰 **Latest News**](https://kta-oracle.vercel.app/news/latest) | [🛤️ **Rails Info**](https://kta-oracle.vercel.app/rails) | [🔍 **Discover**](https://kta-oracle.vercel.app/discover)
 
+### Raw API Endpoints (Copy/Paste)
+```text
+[https://kta-oracle.vercel.app/rate?currency=USD](https://kta-oracle.vercel.app/rate?currency=USD)
+[https://kta-oracle.vercel.app/compare?from=swift](https://kta-oracle.vercel.app/compare?from=swift)
+[https://kta-oracle.vercel.app/whale/alerts](https://kta-oracle.vercel.app/whale/alerts)
+[https://kta-oracle.vercel.app/news/latest](https://kta-oracle.vercel.app/news/latest)
+[https://kta-oracle.vercel.app/rails](https://kta-oracle.vercel.app/rails)
+[https://kta-oracle.vercel.app/discover](https://kta-oracle.vercel.app/discover)
+```
 **SWIFT charges $1,050 to send $50,000. Keeta charges $75. Settles in 0.4 seconds.**
 
 ---
