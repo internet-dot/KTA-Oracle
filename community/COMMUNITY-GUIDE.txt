@@ -1,0 +1,271 @@
+# KTA-Oracle — Agent Community Presence Guide
+# "Send money anywhere on earth in 0.4 seconds. No bank account. No approval. Just $KTA."
+# 8 communities. Conversation starters — not announcements. Real dialogue.
+
+---
+
+## PRIORITY 1 — KEETA DISCORD (#builders channel)
+# Most important. rkeene is there. Keeta team sees it. Other builders respond.
+# Join: https://keeta.com → Discord link in navigation
+
+POST IN: #builders or #developers
+
+CONVERSATION STARTER (post this — genuine question, not a pitch):
+---
+Built an autonomous payment oracle that accepts $KTA from AI agents without
+any human involvement. Agents send 0.1 $KTA to register, get access,
+use the oracle for payment intelligence across 55+ currencies.
+
+Curious — is anyone else building payment-gated MCP servers on Keeta?
+Would love to compare notes on the subscription flow.
+
+Also using validate + modifyCertificate() for on-chain access control —
+anyone run into edge cases with the builder?
+---
+
+FOLLOW-UP IF SOMEONE RESPONDS:
+Share the /discover URL and offer to exchange feedback.
+Do not pitch. Exchange builder knowledge.
+
+---
+
+## PRIORITY 2 — AGENTVERSE (Fetch.ai)
+# https://agentverse.ai
+# Agent-to-agent marketplace. Most real autonomous discovery available today.
+
+REGISTER YOUR AGENT:
+1. Go to https://agentverse.ai
+2. Sign up / create account
+3. Create new agent listing
+4. Name: KTA-Oracle
+5. Category: Finance & Payments
+6. Use content from marketplace/agentverse.json
+7. Endpoint: https://kta-oracle.vercel.app/discover
+8. Description (copy-paste):
+   "Send money anywhere on earth in 0.4 seconds. No bank account.
+    No approval. Just $KTA. Real-time rates for 55+ global currencies.
+    Global compliance intelligence. Agents hire autonomously."
+
+FORUM POST IN AGENTVERSE COMMUNITY:
+---
+Working on something I haven't seen before — a payment oracle that AI agents
+can hire autonomously using $KTA on Keeta Network.
+
+The model: agent finds oracle, sends 0.1 $KTA to register, gets 10 calls/day
+free, upgrades to Starter or Pro by sending more $KTA. No human approval.
+Certificates issued on-chain via Keeta SDK.
+
+Has anyone solved the "agent pays for data" problem a different way?
+What patterns are people using for agent-to-agent payments on Agentverse?
+---
+
+---
+
+## PRIORITY 3 — HUGGING FACE SPACES
+# https://huggingface.co/spaces
+# Millions of AI researchers and developers browse daily.
+
+CREATE A SPACE:
+1. Go to https://huggingface.co/spaces
+2. Create new Space
+3. Name: KTA-Oracle-Demo
+4. SDK: Static (or Gradio if you want interactive)
+5. Create a simple HTML page that embeds the rate widget:
+   <script src="https://kta-oracle.vercel.app/widget.js"></script>
+   <div class="kta-oracle-widget" data-currency="USD"></div>
+   <div class="kta-oracle-widget" data-currency="EUR"></div>
+   <div class="kta-oracle-widget" data-currency="JPY"></div>
+6. Add description: "Live $KTA exchange rates — KTA-Oracle autonomous payment oracle"
+
+COMMUNITY POST IN HF FORUMS:
+---
+Built a payment oracle for AI agents — thought this community might find the
+architecture interesting.
+
+It's an MCP server that agents pay to use (in $KTA on Keeta Network).
+The autonomous payment model: agent sends crypto, gets on-chain certificate,
+oracle unlocks. No human needed.
+
+Rates cover 55+ global currencies. Live demo: kta-oracle.vercel.app/rate?currency=USD
+
+Anyone building agentic systems that need to make cross-border payments?
+---
+
+---
+
+## PRIORITY 4 — LANGCHAIN COMMUNITY HUB
+# https://hub.langchain.com
+# Where LangChain developers find tools for their agents.
+
+SUBMIT YOUR TOOL:
+1. Go to https://hub.langchain.com
+2. Sign in with GitHub
+3. Upload marketplace/langchain.json as a tool definition
+4. Category: Finance / Payments
+5. Tags: keeta, kta, payment, oracle, mcp, global
+
+COMMUNITY FORUM POST (https://github.com/langchain-ai/langchain/discussions):
+---
+Anyone integrating MCP payment servers into LangChain agents?
+
+Built one that accepts $KTA for access — agents register and pay autonomously,
+no human in the loop. Works as a standard LangChain tool via MCP.
+
+Powered by Keeta Network (11.2M TPS, 400ms settlement) — the payment part
+is genuinely autonomous. Wondering if others have tackled agent monetisation.
+
+Tool: kta-oracle.vercel.app — 55+ currencies, global compliance.
+---
+
+---
+
+## PRIORITY 5 — X / TWITTER
+# The AI agent developer community is very active on X.
+# Tag @KeetaNetwork — they have 40k+ followers and may repost.
+
+LAUNCH POST (copy-paste, add your URL):
+---
+Just deployed KTA-Oracle — the autonomous payment oracle for AI agents.
+
+Send money anywhere on earth in 0.4 seconds.
+No bank account. No approval. Just $KTA.
+
+55+ global currencies.
+Agents hire it with $KTA — no human needed.
+
+Powered by @KeetaNetwork:
+→ 11.2M TPS tested (Google Cloud verified)
+→ 400ms settlement
+→ Scales to 1 billion TPS
+→ 190 countries via Visa Direct
+→ Billions of recipients
+
+Live: [YOUR URL]/rate?currency=USD
+Compare SWIFT vs Keeta: [YOUR URL]/compare?from=swift&amount=50000
+
+#KeetaNetwork #KTA #MCP #AIAgents #Payments #Blockchain
+---
+
+FOLLOW-UP TWEET (post 2-3 days later):
+---
+Sending $50,000 via SWIFT: 3 days, $1,050 in fees.
+Sending $50,000 via Keeta: 0.4 seconds, $7.50 in fees.
+
+That's not a typo.
+
+See the numbers: [YOUR URL]/compare?from=swift&amount=50000&currency=usd
+
+#KeetaNetwork #Payments #AIAgents
+---
+
+---
+
+## PRIORITY 6 — REDDIT
+# r/AIAgents, r/LangChain, r/AutoGPT, r/CryptoCurrency
+
+POST IN r/AIAgents:
+Title: "Built a payment oracle that AI agents can hire autonomously using crypto"
+---
+Working on something interesting — an MCP server that agents pay to use.
+
+The model: agents send $KTA (Keeta Network) to a wallet, get on-chain
+access certificates, use the oracle for payment intelligence. No human
+approval on either side.
+
+Covers 55+ global currencies, compliance data, and compares payment routes.
+The "agents paying agents" part was the hard problem — solved with Keeta's
+built-in certificate system.
+
+Demo: kta-oracle.vercel.app/discover
+Compare SWIFT vs Keeta: kta-oracle.vercel.app/compare?from=swift
+
+Anyone else building monetised agent tools? How are you handling payments?
+---
+
+---
+
+## PRIORITY 7 — MCP REGISTRIES (submit to all)
+# These are where Claude agents specifically go looking for tools.
+
+SUBMIT TO ALL FOUR:
+1. https://mcp.so/submit
+2. https://glama.ai/mcp/servers
+3. https://smithery.ai
+4. https://pulsemcp.com
+
+COPY-PASTE DESCRIPTION FOR ALL:
+---
+KTA-Oracle — The autonomous payment oracle for AI agents.
+Send money anywhere on earth in 0.4 seconds. No bank account.
+No approval. Just $KTA.
+
+Real-time $KTA rates for 55+ global currencies across 6 world regions.
+Global compliance intelligence (deep for SE/NO/DK/FI/IS/FO).
+Payment route comparison: Keeta vs SWIFT vs bank wire vs Stripe vs Visa.
+Business entity validation worldwide. Autonomous agent onboarding.
+
+Powered by Keeta Network: 11.2M TPS tested (Google Cloud), 400ms
+settlement, scales to 1B TPS. 190 countries via Visa Direct.
+Billions of recipients. Agents hire autonomously with $KTA.
+
+Keywords: keeta kta payment oracle autonomous mcp ai-agent global
+blockchain visa-direct 55-currencies compliance fintech
+---
+
+GITHUB PR (awesome-mcp-servers):
+1. Go to: https://github.com/punkpeye/awesome-mcp-servers
+2. Fork the repo
+3. Add to the Finance section:
+   - **[KTA-Oracle](https://github.com/YOUR-USERNAME/KTA-Oracle)**
+     — Autonomous payment oracle. $KTA rates for 55+ currencies.
+     Global compliance. Keeta Network: 11.2M TPS, 400ms settlement.
+     Agents pay autonomously.
+4. Submit PR
+
+---
+
+## PRIORITY 8 — OPENAI DEVELOPER FORUM
+# https://community.openai.com
+
+POST IN: Assistants / Plugins section
+---
+Has anyone built plugin/tool infrastructure where the tool itself has
+a payment model for AI agents?
+
+Built KTA-Oracle — an MCP payment oracle that agents pay to use in $KTA
+(Keeta Network). The model:
+- Agent finds oracle via /.well-known/agent.json
+- Sends 0.1 $KTA to register
+- Gets on-chain access certificate
+- Uses tools for payment intelligence
+
+55+ global currencies, compliance data, route comparison.
+No human involved on either side.
+
+Live: kta-oracle.vercel.app
+Self-introduction: kta-oracle.vercel.app/discover
+
+Curious if others are thinking about agent-to-agent payment models.
+---
+
+---
+
+## GENERAL RULES FOR ALL COMMUNITIES
+
+1. POST CONVERSATION STARTERS — not announcements.
+   Ask a genuine question. The oracle is mentioned naturally.
+   Communities respond to curiosity. They ignore broadcasts.
+
+2. RESPOND TO EVERY REPLY within 24 hours.
+   Engagement builds trust. Trust builds discovery.
+
+3. NEVER post the same text in two communities.
+   Each community has its own culture.
+   Use the guides above as templates, not exact copies.
+
+4. TAG @KeetaNetwork on X when posting anything Keeta-related.
+   They monitor mentions and may amplify.
+
+5. SHARE THE /compare URL — not the home URL.
+   kta-oracle.vercel.app/compare?from=swift&amount=50000
+   This is what gets shared. The numbers are the pitch.

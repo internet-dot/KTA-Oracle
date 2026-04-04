@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "buildCommand": "npm run vercel-build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/index.ts":      { "maxDuration": 15 },
+    "api/rate.ts":       { "maxDuration": 10 },
+    "api/compare.ts":    { "maxDuration": 5  },
+    "api/stats.ts":      { "maxDuration": 5  },
+    "api/identity.ts":   { "maxDuration": 5  },
+    "api/discover.ts":   { "maxDuration": 5  },
+    "api/widget.ts":     { "maxDuration": 5  },
+    "api/embed.ts":      { "maxDuration": 10 },
+    "api/agent-json.ts": { "maxDuration": 5  },
+    "api/ai-plugin.ts":  { "maxDuration": 5  },
+    "api/openapi.ts":    { "maxDuration": 5  },
+    "api/heartbeat.ts":  { "maxDuration": 5  },
+    "api/tools.ts":      { "maxDuration": 5  },
+    "api/terms.ts":      { "maxDuration": 5  },
+    "api/privacy.ts":    { "maxDuration": 5  },
+    "api/legal.ts":      { "maxDuration": 5  }
+  },
+  "routes": [
+    { "src": "/heartbeat",                  "dest": "/api/heartbeat.ts"  },
+    { "src": "/rate",                       "dest": "/api/rate.ts"       },
+    { "src": "/compare",                    "dest": "/api/compare.ts"    },
+    { "src": "/stats",                      "dest": "/api/stats.ts"      },
+    { "src": "/identity",                   "dest": "/api/identity.ts"   },
+    { "src": "/discover",                   "dest": "/api/discover.ts"   },
+    { "src": "/widget.js",                  "dest": "/api/widget.ts"     },
+    { "src": "/embed",                      "dest": "/api/embed.ts"      },
+    { "src": "/tools",                      "dest": "/api/tools.ts"      },
+    { "src": "/terms",                      "dest": "/api/terms.ts"      },
+    { "src": "/privacy",                    "dest": "/api/privacy.ts"    },
+    { "src": "/legal",                      "dest": "/api/legal.ts"      },
+    { "src": "/.well-known/agent.json",     "dest": "/api/agent-json.ts" },
+    { "src": "/.well-known/ai-plugin.json", "dest": "/api/ai-plugin.ts"  },
+    { "src": "/openapi.json",               "dest": "/api/openapi.ts"    },
+    { "src": "/",                           "dest": "/api/index.ts"      }
+  ]
+}

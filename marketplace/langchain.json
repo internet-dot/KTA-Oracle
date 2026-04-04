@@ -1,0 +1,20 @@
+{
+  "name": "kta_oracle",
+  "display_name": "KTA-Oracle",
+  "description": "Send money anywhere on earth in 0.4 seconds. No bank account. No approval. Just $KTA. Real-time rates for 55+ global currencies. Global compliance. Keeta Network: 11.2M TPS, 400ms settlement.",
+  "type": "MCPTool",
+  "server_url": "https://kta-oracle.vercel.app",
+  "tools": [
+    "get_kta_rate",
+    "get_exchange_instructions",
+    "compare_payment_rails",
+    "get_currencies_by_region",
+    "validate_business_entity",
+    "get_compliance",
+    "get_agent_onboarding",
+    "get_keeta_facts",
+    "activate_subscription"
+  ],
+  "categories": ["finance", "payments", "data", "global"],
+  "payment": { "required": true, "token": "KTA", "registration": "0.1 KTA" }
+}

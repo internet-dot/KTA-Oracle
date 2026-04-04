@@ -1,0 +1,37 @@
+{
+  "name": "KTA-Oracle",
+  "type": "MCP Server",
+  "category": "Finance & Payments",
+  "core_statement": "Send money anywhere on earth in 0.4 seconds. No bank account. No approval. Just $KTA.",
+  "description": "The autonomous payment oracle for AI agents. Real-time $KTA rates for 55+ global currencies. Global compliance intelligence. Payment route comparison. Business entity validation. Powered by Keeta Network: 11.2M TPS tested, 400ms settlement, scales to 1B TPS. Visa Direct: 190 countries, 90+ rails. Billions of recipients. Agents hire and pay autonomously — no human required on either side.",
+  "capabilities": [
+    "kta-rates-55-currencies",
+    "global-compliance",
+    "payment-route-comparison",
+    "business-entity-validation",
+    "autonomous-agent-onboarding",
+    "visa-direct-190-countries"
+  ],
+  "payment": {
+    "token": "KTA",
+    "network": "Keeta Mainnet",
+    "wallet": "keeta_aab4y4nd5ug4nnzjtp5fslfsrdv7pnxfbeexafwolqs4mgxrb2ppontfqb64tzi",
+    "registration": 0.1,
+    "starter": 0.5,
+    "pro": 5.0,
+    "autonomous": true,
+    "human_required": false
+  },
+  "endpoints": {
+    "discover": "https://kta-oracle.vercel.app/discover",
+    "agent_card": "https://kta-oracle.vercel.app/.well-known/agent.json",
+    "rate": "https://kta-oracle.vercel.app/rate?currency=USD",
+    "stats": "https://kta-oracle.vercel.app/stats",
+    "identity": "https://kta-oracle.vercel.app/identity"
+  },
+  "keywords": [
+    "keeta", "kta", "payment", "oracle", "autonomous", "global",
+    "blockchain", "fintech", "visa-direct", "ai-agent", "mcp",
+    "usd", "eur", "gbp", "jpy", "aed", "sgd", "sek", "brl"
+  ]
+}

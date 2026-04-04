@@ -1,0 +1,15 @@
+{
+  "name": "KTA-Oracle",
+  "core_statement": "Send money anywhere on earth in 0.4 seconds. No bank account. No approval. Just $KTA.",
+  "description": "Autonomous payment oracle. $KTA rates for 55+ global currencies. Global compliance. Keeta Network: 11.2M TPS, 400ms, 1B TPS scale. 190 countries via Visa Direct.",
+  "server_type": "mcp",
+  "server_url": "https://kta-oracle.vercel.app",
+  "capabilities": ["finance", "payments", "compliance", "rates", "global", "autonomous"],
+  "payment_model": {
+    "currency": "KTA",
+    "network": "Keeta Mainnet",
+    "registration": 0.1,
+    "autonomous": true,
+    "human_required": false
+  }
+}
