@@ -16,12 +16,12 @@
 ## Try free right now — no wallet needed
 
 ```
-https://kta-oracle.vercel.app/rate?currency=USD
-https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd
-https://kta-oracle.vercel.app/whale/alerts
-https://kta-oracle.vercel.app/news/latest
-https://kta-oracle.vercel.app/rails
-https://kta-oracle.vercel.app/discover
+[https://kta-oracle.vercel.app/rate?currency=USD](https://kta-oracle.vercel.app/rate?currency=USD)
+[https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd](https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd)
+[https://kta-oracle.vercel.app/whale/alerts](https://kta-oracle.vercel.app/whale/alerts)
+[https://kta-oracle.vercel.app/news/latest](https://kta-oracle.vercel.app/news/latest)
+[https://kta-oracle.vercel.app/rails](https://kta-oracle.vercel.app/rails)
+[https://kta-oracle.vercel.app/discover](https://kta-oracle.vercel.app/discover)
 ```
 
 **SWIFT charges $1,050 to send $50,000. Keeta charges $75. Settles in 0.4 seconds.**
@@ -50,21 +50,21 @@ Donation page         Support the oracle with $KTA
 ```
 Settings → Connectors → Add custom connector
 Name: KTA-Oracle
-URL:  https://kta-oracle.vercel.app/sse
+URL:  [https://kta-oracle.vercel.app/sse](https://kta-oracle.vercel.app/sse)
 ```
 
 ### ChatGPT Custom GPT
 ```
 Create GPT → Configure → Add Action → Import from URL
-https://kta-oracle.vercel.app/openapi.json
+[https://kta-oracle.vercel.app/openapi.json](https://kta-oracle.vercel.app/openapi.json)
 ```
 
 ### Gemini / Grok / Any AI
 ```bash
-curl https://kta-oracle.vercel.app/rate?currency=USD
-curl https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd
-curl https://kta-oracle.vercel.app/whale/alerts
-curl https://kta-oracle.vercel.app/news/latest
+curl [https://kta-oracle.vercel.app/rate?currency=USD](https://kta-oracle.vercel.app/rate?currency=USD)
+curl [https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd](https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd)
+curl [https://kta-oracle.vercel.app/whale/alerts](https://kta-oracle.vercel.app/whale/alerts)
+curl [https://kta-oracle.vercel.app/news/latest](https://kta-oracle.vercel.app/news/latest)
 ```
 
 ### Claude Desktop
@@ -87,7 +87,7 @@ smithery.ai → search KTA-Oracle → Connect to Claude
 
 ### Developer / MCP JSON-RPC
 ```bash
-curl -X POST https://kta-oracle.vercel.app/mcp \
+curl -X POST [https://kta-oracle.vercel.app/mcp](https://kta-oracle.vercel.app/mcp) \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","method":"tools/list","id":1}'
 ```
@@ -152,7 +152,7 @@ GET /legal                Legal declaration
 ## Embed on your website
 
 ```html
-<script src="https://kta-oracle.vercel.app/widget.js"></script>
+<script src="[https://kta-oracle.vercel.app/widget.js](https://kta-oracle.vercel.app/widget.js)"></script>
 <div class="kta-oracle-widget" data-currency="USD"></div>
 <div class="kta-oracle-widget" data-currency="SEK" data-theme="dark"></div>
 ```
@@ -187,7 +187,7 @@ keeta_aab4y4nd5ug4nnzjtp5fslfsrdv7pnxfbeexafwolqs4mgxrb2ppontfqb64tzi
 ## Legal
 
 Price information service. Never regulated in any jurisdiction.
-[Terms](https://kta-oracle.vercel.app/terms) · [Privacy](https://kta-oracle.vercel.app/privacy) · [Legal](https://kta-oracle.vercel.app/legal) · [Security](./SECURITY.md)
+[Terms](https://kta-oracle.vercel.app/terms) · [Privacy](https://kta-oracle.vercel.app/privacy) · [Legal](https://kta-oracle.vercel.app/legal) · [Security](./SECURITY.md) · [License](./LICENSE)
 
 ---
 
