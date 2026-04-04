@@ -15,20 +15,20 @@
 
 ## Try free right now — no wallet needed
 
-
 > [📈 **Live Rates**](https://kta-oracle.vercel.app/rate?currency=USD) | [💸 **Compare SWIFT**](https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd) | [🐋 **Whale Alerts**](https://kta-oracle.vercel.app/whale/alerts)
 >
 > [📰 **Latest News**](https://kta-oracle.vercel.app/news/latest) | [🛤️ **Rails Info**](https://kta-oracle.vercel.app/rails) | [🔍 **Discover**](https://kta-oracle.vercel.app/discover)
 
 ### Raw API Endpoints (Copy/Paste)
-```text
-[https://kta-oracle.vercel.app/rate?currency=USD](https://kta-oracle.vercel.app/rate?currency=USD)
-[https://kta-oracle.vercel.app/compare?from=swift](https://kta-oracle.vercel.app/compare?from=swift)
-[https://kta-oracle.vercel.app/whale/alerts](https://kta-oracle.vercel.app/whale/alerts)
-[https://kta-oracle.vercel.app/news/latest](https://kta-oracle.vercel.app/news/latest)
-[https://kta-oracle.vercel.app/rails](https://kta-oracle.vercel.app/rails)
-[https://kta-oracle.vercel.app/discover](https://kta-oracle.vercel.app/discover)
 ```
+https://kta-oracle.vercel.app/rate?currency=USD
+https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd
+https://kta-oracle.vercel.app/whale/alerts
+https://kta-oracle.vercel.app/news/latest
+https://kta-oracle.vercel.app/rails
+https://kta-oracle.vercel.app/discover
+```
+
 **SWIFT charges $1,050 to send $50,000. Keeta charges $75. Settles in 0.4 seconds.**
 
 ---
@@ -55,21 +55,21 @@ Donation page         Support the oracle with $KTA
 ```
 Settings → Connectors → Add custom connector
 Name: KTA-Oracle
-URL:  [https://kta-oracle.vercel.app/sse](https://kta-oracle.vercel.app/sse)
+URL:  https://kta-oracle.vercel.app/sse
 ```
 
 ### ChatGPT Custom GPT
 ```
 Create GPT → Configure → Add Action → Import from URL
-[https://kta-oracle.vercel.app/openapi.json](https://kta-oracle.vercel.app/openapi.json)
+https://kta-oracle.vercel.app/openapi.json
 ```
 
 ### Gemini / Grok / Any AI
 ```bash
-curl [https://kta-oracle.vercel.app/rate?currency=USD](https://kta-oracle.vercel.app/rate?currency=USD)
-curl [https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd](https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd)
-curl [https://kta-oracle.vercel.app/whale/alerts](https://kta-oracle.vercel.app/whale/alerts)
-curl [https://kta-oracle.vercel.app/news/latest](https://kta-oracle.vercel.app/news/latest)
+curl https://kta-oracle.vercel.app/rate?currency=USD
+curl "https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd"
+curl https://kta-oracle.vercel.app/whale/alerts
+curl https://kta-oracle.vercel.app/news/latest
 ```
 
 ### Claude Desktop
@@ -90,9 +90,15 @@ curl [https://kta-oracle.vercel.app/news/latest](https://kta-oracle.vercel.app/n
 smithery.ai → search KTA-Oracle → Connect to Claude
 ```
 
+### Agentverse (chat directly)
+```
+https://agentverse.ai/agents/kta-oracle
+```
+Chat with KTA-Oracle directly on Agentverse — no setup needed.
+
 ### Developer / MCP JSON-RPC
 ```bash
-curl -X POST [https://kta-oracle.vercel.app/mcp](https://kta-oracle.vercel.app/mcp) \
+curl -X POST https://kta-oracle.vercel.app/mcp \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","method":"tools/list","id":1}'
 ```
@@ -157,7 +163,7 @@ GET /legal                Legal declaration
 ## Embed on your website
 
 ```html
-<script src="[https://kta-oracle.vercel.app/widget.js](https://kta-oracle.vercel.app/widget.js)"></script>
+<script src="https://kta-oracle.vercel.app/widget.js"></script>
 <div class="kta-oracle-widget" data-currency="USD"></div>
 <div class="kta-oracle-widget" data-currency="SEK" data-theme="dark"></div>
 ```
@@ -181,11 +187,11 @@ keeta_aab4y4nd5ug4nnzjtp5fslfsrdv7pnxfbeexafwolqs4mgxrb2ppontfqb64tzi
 
 | Platform | Status |
 |----------|--------|
-| [Smithery](https://smithery.ai) | ✅ Live |
-| [mcp.so](https://mcp.so) | ✅ Listed |
-| [Glama](https://glama.ai/mcp/servers) | ⏳ Pending review |
+| [Smithery](https://smithery.ai/server/elemzir/kta-oracle) | ✅ Live |
+| [mcp.so](https://mcp.so/server/KTA-Oracle) | ✅ Listed |
+| [Glama](https://glama.ai/mcp/servers/Elemzir/KTA-Oracle) | ✅ Live |
 | [PulseMCP](https://pulsemcp.com) | ✅ Submitted |
-| [Agentverse](https://agentverse.ai) | → Register |
+| [Agentverse](https://agentverse.ai/agents/kta-oracle) | ✅ Live |
 
 ---
 
