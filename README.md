@@ -62,7 +62,7 @@ https://kta-oracle.vercel.app/openapi.json
 ### Gemini / Grok / Any AI
 ```bash
 curl https://kta-oracle.vercel.app/rate?currency=USD
-curl "https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd"
+curl https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd
 curl https://kta-oracle.vercel.app/whale/alerts
 curl https://kta-oracle.vercel.app/news/latest
 ```
