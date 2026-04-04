@@ -16,12 +16,12 @@
 ## Try free right now — no wallet needed
 
 ```
-* (https://kta-oracle.vercel.app/rate?currency=USD)
-* (https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd)
-* (https://kta-oracle.vercel.app/whale/alerts)
-* (https://kta-oracle.vercel.app/news/latest)
-* (https://kta-oracle.vercel.app/rails)
-* (https://kta-oracle.vercel.app/discover)
+* [Live Rates](https://kta-oracle.vercel.app/rate?currency=USD)
+* [Compare SWIFT vs Keeta](https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd)
+* [Whale Alerts](https://kta-oracle.vercel.app/whale/alerts)
+* [Latest News](https://kta-oracle.vercel.app/news/latest)
+* [Rails Info](https://kta-oracle.vercel.app/rails)
+* [Discover](https://kta-oracle.vercel.app/discover)
 ```
 
 **SWIFT charges $1,050 to send $50,000. Keeta charges $75. Settles in 0.4 seconds.**
