@@ -14,10 +14,7 @@
 import * as KeetaNet from "@keetanetwork/keetanet-client";
 import { CURRENCIES, getFallbackRate, getCoinGeckoIds } from "./currencies.js";
 
-// ── KV ABSTRACTION ─────────────────────────────────────────────────────────
-// Works with Vercel KV if configured. Falls back to in-memory if not.
-// No crash. No error. Just graceful degradation.
-
+// ── KV ABSTRACTION ──────────────────────────────────────────────────────────────
 type KVStore = {
   get:  (k: string) => Promise<unknown>;
   set:  (k: string, v: unknown, opts?: { ex?: number }) => Promise<void>;
@@ -71,7 +68,7 @@ async function kvIncr(key: string): Promise<number> {
   catch { return 0; }
 }
 
-// ── IDENTITY ───────────────────────────────────────────────────────────────
+// ── IDENTITY ──────────────────────────────────────────────────────────────
 
 export const CORE_STATEMENT =
   "Send money anywhere on earth in 0.4 seconds. No bank account. No approval. Just $KTA.";
@@ -94,19 +91,21 @@ export const KEETA_FACTS = {
   open:        "Open MCP standard — Claude, ChatGPT, all agents discover natively."
 };
 
-// ── PRICING ────────────────────────────────────────────────────────────────
+// ── PRICING ──────────────────────────────────────────────────────────────
 
-export const REGISTRATION_FEE = 0.1;
-export const STARTER_PRICE    = 0.5;
-export const PRO_PRICE        = 5.0;
-export const MAX_PAYMENT_CAP  = 10.0;
-export const CERT_VALIDITY_MS = 30 * 24 * 60 * 60 * 1000;
-export const FREE_CALLS       = 10;
-export const IP_LIMIT         = 10;
-const SECONDS_IN_DAY          = 86400;
+export const REGISTRATION_FEE  = 0.1;
+export const STARTER_PRICE     = 0.5;
+export const PRO_PRICE         = 5.0;
+export const BUSINESS_PRICE    = 20.0;
+export const ENTERPRISE_PRICE  = 100.0;
+export const MAX_PAYMENT_CAP   = 100.0;  // raised: was 10.0, Enterprise sends 100 KTA
+export const CERT_VALIDITY_MS  = 30 * 24 * 60 * 60 * 1000;
+export const FREE_CALLS        = 10;
+export const IP_LIMIT          = 10;
+const SECONDS_IN_DAY           = 86400;
 const FREE_PREVIEW_CALLS       = 3;   // No wallet needed — try before you register
 
-// ── ORACLE IDENTITY ────────────────────────────────────────────────────────
+// ── ORACLE IDENTITY ─────────────────────────────────────────────────────────
 
 export function getOracleWalletAddress(): string {
   const seed = process.env.KEETA_SEED;
@@ -121,20 +120,6 @@ export function signResponse(payload: string): string {
 }
 
 // ── RATE ENGINE WITH AUTO-UPDATING KV FALLBACK ─────────────────────────────
-//
-// GAP FIXED: Rate fallbacks now auto-update.
-// Every successful fetch is saved to KV automatically.
-// On cold start, KV has the most recent real price.
-// The .env fallback is only used if ALL sources fail AND KV is empty.
-// Once first fetch succeeds, .env fallback is never needed again.
-//
-// Flow:
-//   1. Memory cache (< 60s) → instant return
-//   2. Live sources: CoinGecko → CoinPaprika → Coinbase → Kraken
-//   3. Success → save to memory AND KV (auto-updates fallback)
-//   4. All live fail → KV saved rates (most recent successful fetch)
-//   5. KV empty → .env fallback rates
-//   6. No .env → hardcoded defaults in currency definitions
 
 interface RateCache {
   rates: Record<string, number>;
@@ -218,7 +203,6 @@ const RATE_SOURCES = [
 ];
 
 async function saveRatesToKV(rates: Record<string, number>, source: string): Promise<void> {
-  // Save snapshot for bulk restore on cold start
   await kvSet("rates:snapshot", { rates, source, savedAt: Date.now() }, SECONDS_IN_DAY * 7);
 }
 
@@ -236,34 +220,28 @@ async function loadRatesFromKV(): Promise<RateCache | null> {
 }
 
 export async function fetchRates(): Promise<RateCache> {
-  // 1. Memory cache
   if (memoryRateCache && Date.now() - memoryRateCache.fetchedAt < CACHE_TTL) {
     return memoryRateCache;
   }
 
-  // 2. Live sources
   for (const source of RATE_SOURCES) {
     try {
       const rates = await source.fetch();
       if (rates && Object.keys(rates).length > 0) {
         const cache: RateCache = { rates, source: source.name, fetchedAt: Date.now() };
         memoryRateCache = cache;
-        // AUTO-UPDATE KV — this replaces manual .env fallback maintenance
-        // The oracle's fallback is always the last real price it fetched
         saveRatesToKV(rates, source.name).catch(() => {});
         return cache;
       }
     } catch { /* try next */ }
   }
 
-  // 3. KV auto-saved rates (most recent successful fetch from any previous run)
   const kvRates = await loadRatesFromKV();
   if (kvRates) {
     memoryRateCache = kvRates;
     return kvRates;
   }
 
-  // 4. .env manual fallbacks (only needed before very first successful fetch ever)
   const fallbacks: Record<string, number> = {};
   for (const code of Object.keys(CURRENCIES)) {
     fallbacks[code.toLowerCase()] = getFallbackRate(code);
@@ -279,7 +257,7 @@ export function getRateForCurrency(code: string, cache: RateCache): number {
   return cache.rates[code.toLowerCase()] ?? getFallbackRate(code);
 }
 
-// ── INPUT SANITISATION + INJECTION DEFENCE ────────────────────────────────
+// ── INPUT SANITISATION + INJECTION DEFENCE ────────────────────────────────────────
 
 const INJECTION_PATTERNS = [
   /send|transfer|withdraw|refund|emergency|maintenance/i,
@@ -324,22 +302,9 @@ export function detectInjection(input: string): boolean {
   return INJECTION_PATTERNS.some(p => p.test(input));
 }
 
-// ── SUBSCRIPTION MANAGEMENT — FULLY PERSISTENT ────────────────────────────
-//
-// GAP FIXED: All subscription state persists via KV.
-// Paying subscribers NEVER lose access due to a cold start.
-// Registered wallets NEVER lose registration due to a cold start.
-// Call counters persist through the day across all restarts.
-//
-// KV keys:
-//   sub:{wallet}      → SubRecord (expires at subscription end)
-//   reg:{wallet}      → true (expires in 1 year)
-//   calls:{wallet}    → CallRecord (expires at midnight)
-//   ip:{ip}           → CallRecord (expires at midnight)
-//   stats:total       → number (persistent counter)
-
+// ── SUBSCRIPTION MANAGEMENT ──────────────────────────────────────────────────────
 interface SubRecord {
-  tier: "starter" | "pro";
+  tier: "starter" | "pro" | "business" | "enterprise";
   expiresAt: number;
   callCount: number;
   lastSeen: number;
@@ -351,7 +316,6 @@ interface CallRecord {
   resetAt: number;
 }
 
-// In-memory mirrors for fast access within same instance
 const memSubs  = new Map<string, SubRecord>();
 const memRegs  = new Set<string>();
 const memCalls = new Map<string, CallRecord>();
@@ -370,9 +334,8 @@ function resetMins(): number {
 }
 
 async function loadWalletState(wallet: string): Promise<void> {
-  if (memSubs.has(wallet) || memRegs.has(wallet)) return; // already loaded
+  if (memSubs.has(wallet) || memRegs.has(wallet)) return;
 
-  // Load subscription from KV
   const sub = await kvGet<SubRecord>(`sub:${wallet}`);
   if (sub && sub.expiresAt > Date.now()) {
     memSubs.set(wallet, sub);
@@ -380,11 +343,9 @@ async function loadWalletState(wallet: string): Promise<void> {
     return;
   }
 
-  // Load registration from KV
   const reg = await kvGet<boolean>(`reg:${wallet}`);
   if (reg) memRegs.add(wallet);
 
-  // Load call counter from KV
   if (!memCalls.has(wallet)) {
     const calls = await kvGet<CallRecord>(`calls:${wallet}`);
     if (calls && calls.resetAt > Date.now()) memCalls.set(wallet, calls);
@@ -402,7 +363,7 @@ export function getServerUptimeHours(): number {
 
 export interface SubStatus {
   hasAccess: boolean;
-  tier: "unregistered" | "free" | "starter" | "pro";
+  tier: "unregistered" | "free" | "starter" | "pro" | "business" | "enterprise";
   callsRemainingToday: number | "unlimited";
   resetInMinutes?: number;
   expiresAt?: string;
@@ -415,11 +376,10 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
   _memCalls++;
   kvIncr("stats:total").catch(() => {});
 
-  // Load this wallet's persistent state from KV
   await loadWalletState(wallet);
 
-  const oracle  = getOracleWalletAddress();
-  const now     = Date.now();
+  const oracle   = getOracleWalletAddress();
+  const now      = Date.now();
   const midnight = todayMidnight();
 
   // ── Paid subscription ──
@@ -429,7 +389,6 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
     sub.callCount++;
     sub.lastSeen = now;
     memSubs.set(wallet, sub);
-    // Update KV (fire and forget — non-blocking)
     kvSet(`sub:${wallet}`, sub, Math.round((sub.expiresAt - now) / 1000)).catch(() => {});
 
     return {
@@ -450,16 +409,13 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
     return { hasAccess:false, tier:"free", callsRemainingToday:0, resetInMinutes:resetMins(), upgradeMessage:`IP limit reached. Send ${STARTER_PRICE} $KTA to ${oracle} (your wallet in memo) then call activate_subscription.`, registrationRequired:false };
   }
 
-  // ── Free preview tier (no wallet needed) ──
-  // First 3 calls per IP are completely free — no wallet, no registration
-  // After 3 calls → prompt to create wallet and register
+  // ── Free preview tier ──
   if (!memRegs.has(wallet)) {
     const previewKey = `preview:${ip}`;
     const preview = await kvGet<{count:number;resetAt:number}>(previewKey) ?? { count:0, resetAt:midnight };
     const pCount = preview.resetAt < now ? 0 : preview.count;
-    
+
     if (pCount < FREE_PREVIEW_CALLS) {
-      // Grant access — increment preview counter
       const newPreview = { count: pCount + 1, resetAt: midnight };
       const ttl2 = Math.round((midnight - now) / 1000) + 60;
       kvSet(previewKey, newPreview, ttl2).catch(() => {});
@@ -469,14 +425,13 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
         tier: "free" as const,
         callsRemainingToday: FREE_PREVIEW_CALLS - pCount - 1,
         upgradeMessage: pCount >= FREE_PREVIEW_CALLS - 1
-          ? `Last free call! Create a Keeta wallet at wallet.keeta.com and register with 0.1 $KTA to continue. Full guide: https://kta-oracle.vercel.app/onboard`
+          ? `Last free call! Create a Keeta wallet at wallet.keeta.com and register with ${REGISTRATION_FEE} $KTA to continue. Full guide: https://kta-oracle.vercel.app/onboard`
           : `Free preview: ${FREE_PREVIEW_CALLS - pCount - 1} calls left. No wallet needed yet. Enjoying it? Register at https://kta-oracle.vercel.app/onboard`,
         registrationRequired: false,
         sessionContext: `Free preview (${pCount + 1}/${FREE_PREVIEW_CALLS})`
       };
     }
-    
-    // Preview exhausted — show wallet creation prompt
+
     return {
       hasAccess: false,
       tier: "unregistered" as const,
@@ -495,7 +450,6 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
     return { hasAccess:false, tier:"free", callsRemainingToday:0, resetInMinutes:resetMins(), upgradeMessage:`Free tier exhausted. Send ${STARTER_PRICE} $KTA (Starter) or ${PRO_PRICE} $KTA (Pro) to ${oracle} with your wallet in memo.`, registrationRequired:false };
   }
 
-  // Increment and persist
   wc.count++; memCalls.set(wallet, wc);
   ip_.count++; memIp.set(ip, ip_);
   const ttl = Math.round((midnight - now) / 1000) + 60;
@@ -513,11 +467,10 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
 
 export async function registerWallet(wallet: string): Promise<void> {
   memRegs.add(wallet);
-  // Persist — survives ALL cold starts for 1 year
   await kvSet(`reg:${wallet}`, true, SECONDS_IN_DAY * 365);
 }
 
-// ── SUBSCRIPTION ACTIVATION ────────────────────────────────────────────────
+// ── SUBSCRIPTION ACTIVATION ──────────────────────────────────────────────────────
 
 let _client: ReturnType<typeof KeetaNet.UserClient.fromNetwork> | null = null;
 let _signer: ReturnType<typeof KeetaNet.lib.Account.fromSeed> | null = null;
@@ -545,7 +498,8 @@ export async function activateSubscription(agentWallet: string): Promise<{
         const ops = await (client as any).filterStapleOperations(staple, oracleAccount as any);
         for (const op of (Array.isArray(ops) ? ops : Object.values(ops).flat())) {
           const o = op as Record<string, unknown>;
-          if (String(o?.from ?? "").includes(agentWallet.substring(6, 26))) {
+          // FIX: exact equality check — prevents partial wallet match vulnerability
+          if (String(o?.from ?? "") === agentWallet) {
             amount = Number(o?.amount ?? 0) / 1_000_000;
             found = true; break;
           }
@@ -554,25 +508,35 @@ export async function activateSubscription(agentWallet: string): Promise<{
       if (found) break;
     }
 
-    if (!found) return { success:false, message:`No payment found from ${agentWallet}. Send ${REGISTRATION_FEE} $KTA (registration), ${STARTER_PRICE} $KTA (Starter), or ${PRO_PRICE} $KTA (Pro) to ${getOracleWalletAddress()} with your wallet in memo.` };
+    if (!found) return { success:false, message:`No payment found from ${agentWallet}. Send ${REGISTRATION_FEE} $KTA (registration), ${STARTER_PRICE} $KTA (Starter), ${PRO_PRICE} $KTA (Pro), ${BUSINESS_PRICE} $KTA (Business), or ${ENTERPRISE_PRICE} $KTA (Enterprise) to ${getOracleWalletAddress()} with your wallet in memo.` };
 
     const cappedAmount = Math.min(amount, MAX_PAYMENT_CAP);
 
+    // ── Paid tier resolution ──
     if (cappedAmount >= STARTER_PRICE) {
-      const tier: "starter" | "pro" = cappedAmount >= PRO_PRICE ? "pro" : "starter";
+      const tier: "starter" | "pro" | "business" | "enterprise" =
+        cappedAmount >= ENTERPRISE_PRICE ? "enterprise" :
+        cappedAmount >= BUSINESS_PRICE   ? "business"   :
+        cappedAmount >= PRO_PRICE        ? "pro"        : "starter";
+
       const expiresAt = Date.now() + CERT_VALIDITY_MS;
       const subRecord: SubRecord = { tier, expiresAt, callCount:0, lastSeen:Date.now(), registeredAt:Date.now() };
 
-      // Memory update
       memSubs.set(agentWallet, subRecord);
       memRegs.add(agentWallet);
 
-      // KV persistence — this is the critical write
-      // Paying subscriber NEVER loses access due to cold start
       await kvSet(`sub:${agentWallet}`, subRecord, Math.round(CERT_VALIDITY_MS / 1000));
       await kvSet(`reg:${agentWallet}`, true, SECONDS_IN_DAY * 365);
 
-      // Certificate on-chain (confirmed SDK: CertificateBuilder + modifyCertificate)
+      const callsPerDay: "unlimited" = "unlimited";
+      const tierMsg: Record<string, string> = {
+        starter:    "50 calls/day.",
+        pro:        "Unlimited calls.",
+        business:   "Unlimited calls + priority support.",
+        enterprise: "Unlimited calls + SLA + dedicated support."
+      };
+
+      // Certificate on-chain
       try {
         const { client: c, signer } = getKeetaClient();
         const agentAccount = KeetaNet.lib.Account.fromPublicKeyString(agentWallet);
@@ -591,12 +555,18 @@ export async function activateSubscription(agentWallet: string): Promise<{
         console.warn("[KTA-Oracle] Certificate on-chain failed, KV subscription active:", e);
       }
 
-      return { success:true, tier, message:`✅ ${tier.toUpperCase()} activated. ${tier==="pro"?"Unlimited calls.":"50 calls/day."} 30 days. Subscription persists through any restart.`, expiresAt:new Date(expiresAt).toISOString(), callsPerDay:tier==="pro"?"unlimited":50 };
+      return {
+        success: true,
+        tier,
+        message: `✅ ${tier.toUpperCase()} activated. ${tierMsg[tier]} 30 days. Subscription persists through any restart.`,
+        expiresAt: new Date(expiresAt).toISOString(),
+        callsPerDay
+      };
     }
 
     if (cappedAmount >= REGISTRATION_FEE) {
       await registerWallet(agentWallet);
-      return { success:true, tier:"registration", message:`✅ Registered. ${FREE_CALLS} free calls/day. Registration persists through any restart. Upgrade: ${STARTER_PRICE} $KTA Starter or ${PRO_PRICE} $KTA Pro.`, callsPerDay:FREE_CALLS };
+      return { success:true, tier:"registration", message:`✅ Registered. ${FREE_CALLS} free calls/day. Registration persists through any restart. Upgrade: ${STARTER_PRICE} $KTA Starter | ${PRO_PRICE} $KTA Pro | ${BUSINESS_PRICE} $KTA Business | ${ENTERPRISE_PRICE} $KTA Enterprise.`, callsPerDay:FREE_CALLS };
     }
 
     return { success:false, message:`Payment ${amount} $KTA below minimum (${REGISTRATION_FEE} $KTA).` };
