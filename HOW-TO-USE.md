@@ -1,7 +1,7 @@
 # KTA-Oracle — How to Use
 
 > Complete guide. Every command. Every tool. Every endpoint.
-> Updated April 2026 — Major update with historical rates, calculator, blockchain anchors, status page.
+> Updated April 2026 — Streamable HTTP transport, historical rates, calculator, blockchain anchors, status page.
 
 ---
 
@@ -39,7 +39,7 @@ GET /rate?currency=ALL    # All 55+ currencies
 GET /rate?currency=USD&wallet=keeta_yourwallet  # With subscription check
 ```
 
-### Batch rates (NEW — up to 20 currencies in one call)
+### Batch rates (up to 20 currencies in one call)
 ```bash
 GET /rate/batch?currencies=USD,EUR,SEK,JPY,AED,SGD,GBP,NOK
 
@@ -50,7 +50,7 @@ curl -X POST https://kta-oracle.vercel.app/rate/batch \
 ```
 Use this for payroll systems, accounting software, or any app needing multiple rates at once.
 
-### Historical rates (NEW — for accounting and tax)
+### Historical rates (for accounting and tax)
 ```bash
 GET /rate/history?currency=USD&days=30
 GET /rate/history?currency=SEK&days=90
@@ -60,7 +60,7 @@ Returns daily rates for the requested period. Use for invoicing in arrears, tax 
 
 ---
 
-## Payment calculator (NEW)
+## Payment calculator
 
 ```bash
 # Basic calculation
@@ -79,7 +79,7 @@ Returns: exact KTA needed, fees for all rails, recommended route, ready-to-use S
 
 ---
 
-## FX Rate Lock / Quote (NEW)
+## FX Rate Lock / Quote
 
 ```bash
 # Lock rate for 300 seconds
@@ -134,7 +134,7 @@ GET /news/latest?limit=5
 
 ---
 
-## Rails and blockchain anchors (UPDATED)
+## Rails and blockchain anchors
 
 ```bash
 GET /rails                      # Everything
@@ -153,7 +153,7 @@ Connectable via Anchor: Ethereum, Solana, Bitcoin, Polygon, Arbitrum, Optimism, 
 
 ---
 
-## Status page (NEW)
+## Status page
 
 ```bash
 GET /status
@@ -202,27 +202,26 @@ GET /validate?entity=5560000000&amount=100000&currency=SEK  # With AML check
 
 ## Connect as MCP
 
+### Claude.ai (browser + mobile) ✅ Recommended
+```
+Settings → Integrations → Add MCP server
+URL: https://kta-oracle.vercel.app/mcp
+```
+> Uses Streamable HTTP transport — no timeout, no SSE, works instantly on Vercel.
+
 ### Claude Desktop
 ```json
 {
   "mcpServers": {
     "KTA-Oracle": {
-      "command": "node",
-      "args": ["C:\\path\\to\\KTA-Oracle\\dist\\index.js"],
-      "env": { "KEETA_SEED": "your_seed_here" }
+      "url": "https://kta-oracle.vercel.app/sse"
     }
   }
 }
 ```
-Windows: `%APPDATA%\Claude\claude_desktop_config.json`
-Mac: `~/Library/Application Support/Claude/claude_desktop_config.json`
-
-### Claude.ai browser
-```
-Settings → Connectors → Add custom connector
-Name: KTA-Oracle
-URL:  https://kta-oracle.vercel.app/sse
-```
+Config file location:
+- Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+- Mac: `~/Library/Application Support/Claude/claude_desktop_config.json`
 
 ### MCP JSON-RPC
 ```bash
@@ -336,11 +335,12 @@ AI AGENT:
 ## Troubleshooting
 
 ```
-Rate shows fallback → Normal. 4 sources tried. Retry in 60s.
-History unavailable → CoinGecko rate limit. Retry in 60s.
-Access denied → Call activate_subscription with exact sending wallet.
-Claude connector fails → Use Smithery instead or REST API.
-Wrong currency code → Use uppercase ISO: USD EUR SEK JPY GBP AED.
+Rate shows fallback    → Normal. 4 sources tried. Retry in 60s.
+History unavailable    → CoinGecko rate limit. Retry in 60s.
+Access denied          → Call activate_subscription with exact sending wallet.
+Claude.ai connector    → Use URL: https://kta-oracle.vercel.app/mcp (NOT /sse)
+Claude Desktop         → Use URL: https://kta-oracle.vercel.app/sse
+Wrong currency code    → Use uppercase ISO: USD EUR SEK JPY GBP AED.
 ```
 
 ---

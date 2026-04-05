@@ -26,6 +26,7 @@ NEW: /rate/history    — Historical rates for accounting and tax reporting
 NEW: /rails           — Full blockchain anchor section (Base confirmed, 8 more)
 IMPROVED: /rails      — Tokenized currencies, atomic swaps, all anchors
 IMPROVED: All endpoints — 200+ countries (updated from 190)
+FIXED: Claude.ai browser connector — now uses Streamable HTTP (/mcp)
 ```
 
 ---
@@ -59,7 +60,7 @@ https://kta-oracle.vercel.app/status
 vs Competitors:
   Only oracle with historical rate data (needed for accounting)
   Only oracle with batch rate queries (needed for payroll systems)
-  Only oracle with payment calculator (exact KTA + SDK code)
+  Only oracle with payment calculator (exact KTA + fees + SDK code)
   Only oracle with FX rate lock (needed for business quotes)
   Only oracle with live status page + SLA guarantees
   Only oracle that earns $KTA autonomously (no human needed)
@@ -95,12 +96,26 @@ Donation page           Support with $KTA — Keeta Pay deep link
 
 ## Connect to your AI
 
-### Claude (browser + mobile)
+### Claude.ai (browser + mobile)
 ```
-Settings → Connectors → Add custom connector
-Name: KTA-Oracle
-URL:  https://kta-oracle.vercel.app/sse
+Settings → Integrations → Add MCP server
+URL: https://kta-oracle.vercel.app/mcp
 ```
+> Uses Streamable HTTP — no timeout, no setup, works instantly.
+
+### Claude Desktop
+```json
+{
+  "mcpServers": {
+    "KTA-Oracle": {
+      "url": "https://kta-oracle.vercel.app/sse"
+    }
+  }
+}
+```
+Config file location:
+- Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+- Mac: `~/Library/Application Support/Claude/claude_desktop_config.json`
 
 ### ChatGPT Custom GPT
 ```
@@ -114,19 +129,6 @@ curl https://kta-oracle.vercel.app/rate?currency=USD
 curl "https://kta-oracle.vercel.app/calculate?amount=50000&from=USD&to=SEK"
 curl https://kta-oracle.vercel.app/whale/alerts
 curl https://kta-oracle.vercel.app/rails?type=blockchain
-```
-
-### Claude Desktop
-```json
-{
-  "mcpServers": {
-    "KTA-Oracle": {
-      "command": "node",
-      "args": ["/path/to/KTA-Oracle/dist/index.js"],
-      "env": { "KEETA_SEED": "your_seed_here" }
-    }
-  }
-}
 ```
 
 ### Smithery (one click)
@@ -209,15 +211,15 @@ Business and Enterprise inquiries: [@Elemzir on X](https://x.com/Elemzir)
 ```
 GET /                         Live status + rates + market data
 GET /rate?currency=USD        Live $KTA rate with quality score
-GET /rate/batch?currencies=   Up to 20 currencies in one call (NEW)
-GET /rate/history?currency=   Historical rates for accounting (NEW)
-GET /calculate                Payment calculator — exact KTA + fees (NEW)
-GET /quote                    FX rate lock up to 300 seconds (NEW)
+GET /rate/batch?currencies=   Up to 20 currencies in one call
+GET /rate/history?currency=   Historical rates for accounting
+GET /calculate                Payment calculator — exact KTA + fees
+GET /quote                    FX rate lock up to 300 seconds
 GET /compare?from=swift       Payment rail comparison
 GET /whale/alerts             Whale detector — large $KTA movements
 GET /news/latest              Keeta news and market updates
 GET /rails                    All confirmed rails + blockchain anchors
-GET /status                   Live status page with SLA (NEW)
+GET /status                   Live status page with SLA
 GET /discover                 Full oracle introduction
 GET /identity                 Proof of Personality
 GET /stats                    Live oracle stats
@@ -225,7 +227,8 @@ GET /onboard                  Wallet creation guide
 GET /donate                   Support the oracle
 GET /widget.js                Embed on any website
 GET /embed?currency=USD       iFrame rate widget
-GET /sse                      MCP SSE stream (Claude connector)
+GET /sse                      MCP SSE stream (Claude Desktop)
+GET /mcp                      MCP Streamable HTTP discovery (Claude.ai browser)
 POST /mcp                     MCP JSON-RPC (all AIs)
 GET /.well-known/agent.json   Agent identity
 GET /openapi.json             OpenAPI spec (ChatGPT)
