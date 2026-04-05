@@ -84,7 +84,7 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
       smithery:"smithery.ai → KTA-Oracle → Connect"
     },
     pricing: {
-      free_preview: "10 IP-locked calls — no wallet needed",
+      free_preview: "Free Preview · 10 calls/day · No wallet needed",
       registration: "0.1 $KTA → 20 calls/day",
       starter: "10 $KTA / 30 days → unlimited calls",
       pro: "100 $KTA / month → unlimited + all compliance tools",

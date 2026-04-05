@@ -97,7 +97,7 @@ https://agentverse.ai/agents/details/agent1qdgs7tvldufctgun20dfkfpjnxwahn8r8zdgg
 
 ## MCP Tools (16 total)
 
-### Free / Registration Tier (Free preview: 10 IP-locked · Registration: 0.1 $KTA · 20 calls/day)
+### Free / Registration Tier (Free Preview: 10 calls/day · No wallet needed · Registration: 0.1 $KTA · 20 calls/day)
 
 | Tool | Description |
 |------|-------------|
@@ -231,7 +231,7 @@ CONNECTABLE VIA ANCHOR:
 
 | Tier | Price | Calls/day | Tools |
 |------|-------|-----------|-------|
-| Free preview | Free | 10 IP-locked | 10 tools (no wallet needed) |
+| Free Preview | Free | 10 calls/day | 10 tools (no wallet needed) |
 | Registration | 0.1 $KTA one-time | 20/day | 10 tools |
 | Starter | 10 $KTA / 30 days | Unlimited | + exchange instructions + currencies + payment status + anchor info |
 | Pro | 100 $KTA / month | Unlimited | + compliance + entity validation |

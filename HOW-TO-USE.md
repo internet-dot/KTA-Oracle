@@ -86,7 +86,7 @@ Understands plain English: "What is KTA in USD?" / "Compare SWIFT vs Keeta"
 
 ## MCP Tools — Complete Reference (16 tools)
 
-### Free / Registration Tier (Free preview: 10 IP-locked · Registration: 0.1 $KTA · 20 calls/day)
+### Free / Registration Tier (Free Preview: 10 calls/day · No wallet needed · Registration: 0.1 $KTA · 20 calls/day)
 
 #### `get_kta_rate`
 Live $KTA exchange rate for any of 55+ currencies. Returns rate, quality score, recommendation, fee example.
@@ -447,7 +447,7 @@ Send to the oracle wallet with your wallet address in the memo, then call `activ
 |---------|----------|
 | Rate shows "fallback" | Normal — 4 sources tried. Retry in 60s. |
 | `get_kta_market_data` returns "unavailable" fields | CoinGecko rate limit hit — wait 60s and retry. Values fall back to cached rate. |
-| `get_sdk_snippet` access denied | Free preview (10 IP-locked calls/day) or Registration required (0.1 $KTA). |
+| `get_sdk_snippet` access denied | Free Preview (10 calls/day, no wallet) or Registration required (0.1 $KTA). |
 | `get_anchor_info` access denied | Requires Starter subscription (10 $KTA / 30 days). |
 | Access denied on compliance/validate | Requires Pro subscription (100 $KTA / month). |
 | `reasoning` field missing from response | Not all tools include reasoning. Tools with reasoning: `get_kta_rate`, `get_exchange_instructions`, `compare_payment_rails`, `get_compliance`, `get_kta_market_data`. |

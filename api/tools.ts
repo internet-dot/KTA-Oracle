@@ -20,8 +20,8 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
       {name:"get_agent_onboarding",tier:"registration",description:"AI agent autonomous onboarding. Call this first — wallet creation + payment + activation code. No human needed."}
     ],
     http_endpoints:[
-      {path:"/rate",desc:"Live $KTA rate + quality score",auth:"free preview (3 calls) then registration"},
-      {path:"/compare",desc:"Payment rail comparison with real fees",auth:"free preview"},
+      {path:"/rate",desc:"Live $KTA rate + quality score",auth:"Free Preview · no wallet needed"},
+      {path:"/compare",desc:"Payment rail comparison with real fees",auth:"Free Preview · no wallet needed"},
       {path:"/whale/alerts",desc:"Whale detector — large $KTA movements",auth:"free (delayed) | Pro (real-time)"},
       {path:"/news/latest",desc:"Keeta news + live market data",auth:"free"},
       {path:"/rails",desc:"Confirmed Keeta rails database",auth:"free"},
@@ -42,7 +42,7 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
       {path:"/legal",desc:"Legal declaration",auth:"free"}
     ],
     pricing:{
-      free_preview:"10 IP-locked calls — no wallet needed",
+      free_preview:"Free Preview · 10 calls/day · No wallet needed",
       registration:"0.1 $KTA → 20 calls/day",
       starter:"10 $KTA / 30 days → unlimited calls",
       pro:"100 $KTA / month → unlimited + all compliance tools",

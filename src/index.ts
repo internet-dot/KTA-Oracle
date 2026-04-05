@@ -680,7 +680,7 @@ await client.publishBuilder(builder);`
         currencies: CURRENCY_CODES.length,
         tools: 16,
         pricing: {
-          free_preview: `10 IP-locked calls — no wallet needed`,
+          free_preview: `Free Preview · 10 calls/day · No wallet needed`,
           registration: `${REGISTRATION_FEE} $KTA one-time → ${FREE_CALLS} calls/day`,
           starter:      `${STARTER_PRICE} $KTA / 30 days → unlimited calls`,
           pro:          `${PRO_PRICE} $KTA / month → unlimited + all compliance tools`,

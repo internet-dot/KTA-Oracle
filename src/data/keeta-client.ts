@@ -101,7 +101,7 @@ export const CERT_VALIDITY_MS  = 30 * 24 * 60 * 60 * 1000;
 export const FREE_CALLS        = 20;
 export const IP_LIMIT          = 20;
 const SECONDS_IN_DAY           = 86400;
-const FREE_PREVIEW_CALLS       = 10;  // No wallet needed — IP-locked, no daily reset
+const FREE_PREVIEW_CALLS       = 10;  // Free Preview — no wallet needed, no daily reset
 
 // ── ORACLE IDENTITY ─────────────────────────────────────────────────────────
 
@@ -553,15 +553,15 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
       ip_.count++; memIp.set(ip, ip_);
       const remaining = FREE_PREVIEW_CALLS - pCount - 1;
       const nudge = remaining > 0
-        ? `${remaining} IP-locked calls remaining. Next step: Register (${REGISTRATION_FEE} $KTA) → ${FREE_CALLS} calls/day + get_sdk_snippet (working SDK code) + get_exchange_instructions + get_currencies_by_region. Guide: https://kta-oracle.vercel.app/onboard`
-        : `Last IP-locked call. Register (${REGISTRATION_FEE} $KTA) → ${FREE_CALLS} calls/day + get_sdk_snippet. Starter (${STARTER_PRICE} $KTA/30d) → unlimited + get_anchor_info (FX/cross-chain/KYC). Pro (${PRO_PRICE} $KTA/mo) → AML checks, VAT/compliance law, entity validation — tools built for agents handling real payments.`;
+        ? `${remaining} free preview calls remaining. Next step: Register (${REGISTRATION_FEE} $KTA) → ${FREE_CALLS} calls/day + get_sdk_snippet (working SDK code) + get_exchange_instructions + get_currencies_by_region. Guide: https://kta-oracle.vercel.app/onboard`
+        : `Last free preview call. Register (${REGISTRATION_FEE} $KTA) → ${FREE_CALLS} calls/day + get_sdk_snippet. Starter (${STARTER_PRICE} $KTA/30d) → unlimited + get_anchor_info (FX/cross-chain/KYC). Pro (${PRO_PRICE} $KTA/mo) → AML checks, VAT/compliance law, entity validation — tools built for agents handling real payments.`;
       return {
         hasAccess: true,
         tier: "free" as const,
         callsRemainingToday: remaining,
         upgradeMessage: nudge,
         registrationRequired: false,
-        sessionContext: `Free preview (${pCount + 1}/${FREE_PREVIEW_CALLS} IP-locked)`
+        sessionContext: `Free Preview (${pCount + 1}/${FREE_PREVIEW_CALLS} calls · no wallet needed)`
       };
     }
 
@@ -569,7 +569,7 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
       hasAccess: false,
       tier: "unregistered" as const,
       callsRemainingToday: 0,
-      upgradeMessage: `Free preview exhausted (10 IP-locked calls used). Register (${REGISTRATION_FEE} $KTA) → ${FREE_CALLS} calls/day + get_sdk_snippet (production SDK code). Starter (${STARTER_PRICE} $KTA/30d) → unlimited + get_anchor_info (FX/cross-chain/KYC). Pro (${PRO_PRICE} $KTA/mo) → validate_business_entity, get_compliance, full CFO/treasury workflows. Guide: https://kta-oracle.vercel.app/onboard`,
+      upgradeMessage: `Free Preview used (10 calls). Register (${REGISTRATION_FEE} $KTA) → ${FREE_CALLS} calls/day + get_sdk_snippet (production SDK code). Starter (${STARTER_PRICE} $KTA/30d) → unlimited + get_anchor_info (FX/cross-chain/KYC). Pro (${PRO_PRICE} $KTA/mo) → validate_business_entity, get_compliance, full CFO/treasury workflows. Guide: https://kta-oracle.vercel.app/onboard`,
       registrationRequired: true,
       sessionContext: "Free preview exhausted — register to continue."
     };
