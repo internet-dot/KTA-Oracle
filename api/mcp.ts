@@ -1106,7 +1106,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const toolName = String(params.name ?? "");
       const toolArgs = (params.arguments ?? {}) as Record<string, unknown>;
       try {
-        const result = await handleTool(toolName, toolArgs);
+        const callWallet = sanitiseWallet(toolArgs.wallet_address) ?? "anonymous";
+        const callSub    = await checkSubscription(callWallet);
+        const result     = await handleTool(toolName, toolArgs);
+        // Append _oracle status footer to every successful response so agents
+        // always know how many calls remain and what to do next — no surprises.
+        if (callSub.callsRemainingToday !== "unlimited") {
+          try {
+            const parsed = JSON.parse(result);
+            if (!parsed.access_denied) {
+              parsed._oracle = {
+                calls_remaining: callSub.callsRemainingToday,
+                ...(callSub.upgradeMessage ? { next_step: callSub.upgradeMessage } : {})
+              };
+              return reply({ content: [{ type:"text", text: JSON.stringify(parsed) }] });
+            }
+          } catch { /* not valid JSON — return as-is */ }
+        }
         return reply({ content: [{ type:"text", text: result }] });
       } catch (e) {
         return err(-32603, `Tool error: ${e instanceof Error ? e.message : String(e)}`);

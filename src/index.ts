@@ -318,9 +318,18 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
   const oracle  = getOracleWalletAddress();
   const sig     = signResponse(name);
 
-  const txt = (obj: unknown) => ({
-    content: [{ type:"text" as const, text: JSON.stringify(obj, null, compact ? 0 : 2) }]
-  });
+  // Wraps every successful response with an _oracle status footer so agents
+  // always see calls_remaining and the upgrade nudge — never hit a wall blind.
+  const txt = (obj: unknown) => {
+    const data = obj as Record<string, unknown>;
+    if (!data?.access_denied && sub && sub.callsRemainingToday !== "unlimited") {
+      data._oracle = {
+        calls_remaining: sub.callsRemainingToday,
+        ...(sub.upgradeMessage ? { next_step: sub.upgradeMessage } : {})
+      };
+    }
+    return { content: [{ type:"text" as const, text: JSON.stringify(data, null, compact ? 0 : 2) }] };
+  };
 
   // Security: check all string args for injection
   for (const [k, v] of Object.entries(a)) {
