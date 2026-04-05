@@ -19,9 +19,9 @@
 
 ## What is KTA-Oracle?
 
-KTA-Oracle is an open MCP server that gives AI agents, developers, and businesses real-time intelligence on the Keeta payment network. It exposes **16 MCP tools** and a full REST API — no wallet required to start.
+KTA-Oracle is the payment brain for AI agents. An open MCP server exposing **16 tools** backed by live Keeta network data — exchange rates, AML compliance, payment rail comparison, and built-in reasoning that tells agents not just *what* the data is, but *what to do with it*. No wallet required to start.
 
-**SWIFT charges $1,050 to send $50,000. Keeta charges $75. Settles in 0.4 seconds.**
+**SWIFT charges ~$1,050 to send $50,000 (fees + FX markup). Keeta charges $75. Settles in 0.4 seconds.**
 
 ---
 
