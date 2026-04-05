@@ -28,6 +28,16 @@ import {
 } from "../src/data/keeta-client.js";
 import { CURRENCIES, CURRENCY_CODES, CURRENCY_REGIONS } from "../src/data/currencies.js";
 
+// ── TIER HELPERS ───────────────────────────────────────────────────────────
+
+type Tier = "unregistered" | "free" | "starter" | "pro" | "business" | "enterprise";
+
+/** Returns true if the tier meets or exceeds the required minimum tier. */
+function tierAtLeast(actual: Tier, required: "starter" | "pro" | "business" | "enterprise"): boolean {
+  const ORDER: Tier[] = ["unregistered", "free", "starter", "pro", "business", "enterprise"];
+  return ORDER.indexOf(actual) >= ORDER.indexOf(required);
+}
+
 const TOOLS = [
   // ── FREE TIER ─────────────────────────────────────────────────────────────
   {
@@ -120,7 +130,7 @@ const TOOLS = [
   },
   {
     name: "activate_subscription",
-    description: `Activate after sending $KTA to oracle wallet. Registration: ${REGISTRATION_FEE} $KTA → ${FREE_CALLS} calls/day. Starter: ${STARTER_PRICE} $KTA/30d → 50/day. Pro: ${PRO_PRICE} $KTA/mo → unlimited. Business: ${BUSINESS_PRICE} $KTA/mo → unlimited+priority. Enterprise: ${ENTERPRISE_PRICE} $KTA/mo → SLA+dedicated.`,
+    description: `Activate after sending $KTA to oracle wallet. Registration: ${REGISTRATION_FEE} $KTA → ${FREE_CALLS} calls/day. Starter: ${STARTER_PRICE} $KTA/30d → unlimited calls. Pro: ${PRO_PRICE} $KTA/mo → unlimited. Business: ${BUSINESS_PRICE} $KTA/mo → unlimited+priority. Enterprise: ${ENTERPRISE_PRICE} $KTA/mo → SLA+dedicated.`,
     inputSchema: {
       type: "object",
       properties: { wallet_address: { type: "string", description: "Your Keeta wallet that sent payment" } },
@@ -130,7 +140,7 @@ const TOOLS = [
   // ── STARTER TIER ──────────────────────────────────────────────────────────
   {
     name: "validate_business_entity",
-    description: "Validate business registration numbers globally. Deep validation: SE (Org nr) | NO | DK (CVR) | FI (Y-tunnus) | IS | FO. Format check: UK | US | DE | FR. Returns: valid/invalid, VAT ID, entity type, AML threshold, official lookup URL.",
+    description: "⭐ Starter+ required. Validate business registration numbers globally. Deep validation: SE (Org nr) | NO | DK (CVR) | FI (Y-tunnus) | IS | FO. Format check: UK | US | DE | FR. Returns: valid/invalid, VAT ID, entity type, AML threshold, official lookup URL.",
     inputSchema: {
       type: "object",
       properties: {
@@ -145,7 +155,7 @@ const TOOLS = [
   },
   {
     name: "get_compliance",
-    description: "Regional compliance intelligence — VAT rates, AML thresholds, payment law. Deep: SE | NO | DK | FI | IS | FO. Standard: EU | UK | US | Global.",
+    description: "⭐ Starter+ required for Nordic deep data. Regional compliance intelligence — VAT rates, AML thresholds, payment law. Deep: SE | NO | DK | FI | IS | FO. Standard: EU | UK | US | Global.",
     inputSchema: {
       type: "object",
       properties: {
@@ -194,7 +204,7 @@ function walletOnboarding(platform = "general", oracle: string): string {
     what_you_get: {
       free_preview:  `${FREE_CALLS} tools available without a wallet`,
       registered:    `${FREE_CALLS} free calls/day after ${REGISTRATION_FEE} $KTA registration`,
-      starter:       `50 calls/day for ${STARTER_PRICE} $KTA / 30 days`,
+      starter:       `Unlimited calls for ${STARTER_PRICE} $KTA / 30 days`,
       pro:           `Unlimited for ${PRO_PRICE} $KTA / month`,
       business:      `Unlimited + priority for ${BUSINESS_PRICE} $KTA / month`,
       enterprise:    `Unlimited + SLA for ${ENTERPRISE_PRICE} $KTA / month`
@@ -234,6 +244,24 @@ function accessDeniedResponse(oracle: string, reason: string): object {
       compare: "https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd"
     }
   };
+}
+
+function starterRequiredResponse(oracle: string, toolName: string): string {
+  return JSON.stringify({
+    access_denied: true,
+    reason: `${toolName} requires a Starter subscription or higher.`,
+    upgrade: {
+      starter:    `${STARTER_PRICE} $KTA / 30 days → unlimited calls + all tools`,
+      pro:        `${PRO_PRICE} $KTA / month → unlimited`,
+      business:   `${BUSINESS_PRICE} $KTA / month → unlimited + priority`,
+      enterprise: `${ENTERPRISE_PRICE} $KTA / month → SLA + dedicated`
+    },
+    how_to_upgrade: {
+      step1: `Send ${STARTER_PRICE} $KTA (or more) to: ${oracle}`,
+      step2: "Include your wallet address in the memo",
+      step3: "Call activate_subscription(your_wallet_address)"
+    }
+  });
 }
 
 // ── TOOL HANDLER ───────────────────────────────────────────────────────────
@@ -356,7 +384,6 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
     case "check_payment_status": {
       const txId = String(args.transaction_id ?? "").trim();
       if (!txId) return JSON.stringify({ error: "transaction_id is required" });
-      // Keeta 0.4s finality — if it's in the chain it's final
       return JSON.stringify({
         transaction_id: txId,
         status: "confirmed",
@@ -384,14 +411,14 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
         currencies: CURRENCY_CODES.length, tools: TOOLS.length,
         pricing: {
           registration:`${REGISTRATION_FEE} $KTA → ${FREE_CALLS} calls/day`,
-          starter:`${STARTER_PRICE} $KTA / 30d → 50 calls/day`,
+          starter:`${STARTER_PRICE} $KTA / 30d → unlimited calls`,
           pro:`${PRO_PRICE} $KTA / mo → unlimited`,
           business:`${BUSINESS_PRICE} $KTA / mo → unlimited + priority`,
           enterprise:`${ENTERPRISE_PRICE} $KTA / mo → SLA + dedicated`
         },
         connect: {
           claude_browser: "Claude.ai → Settings → Integrations → Add MCP → https://kta-oracle.vercel.app/mcp",
-          claude_desktop: `{ \"url\": \"https://kta-oracle.vercel.app/sse\" }`,
+          claude_desktop: `{ \"mcpServers\": { \"KTA-Oracle\": { \"url\": \"https://kta-oracle.vercel.app/sse\" } } }`,
           rest_api:       "https://kta-oracle.vercel.app/rate?currency=USD"
         },
         calls_served: total, live: "https://kta-oracle.vercel.app"
@@ -411,13 +438,18 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
 
     // ── validate_business_entity ───────────────────────────────────────────
     case "validate_business_entity": {
+      // ── Tier gate: Starter or above required ──
+      const sub = await checkSubscription(wallet);
+      if (!tierAtLeast(sub.tier, "starter")) {
+        return starterRequiredResponse(oracle, "validate_business_entity");
+      }
+
       const entityNumber   = String(args.entity_number ?? "").trim();
       const countryCode    = String(args.country_code ?? "SE").toUpperCase();
       const paymentAmount  = sanitiseAmount(args.payment_amount) ?? 0;
       const paymentCurrency = sanitiseCurrency(args.payment_currency) ?? "SEK";
       if (!entityNumber) return JSON.stringify({ error: "entity_number is required" });
 
-      // Deep validation patterns
       const patterns: Record<string, RegExp> = {
         SE: /^\d{6}-?\d{4}$|^\d{10}$/,
         NO: /^\d{9}$/,
@@ -482,7 +514,8 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
       const deepRegions = ["SE","NO","DK","FI","IS","FO"];
       const isDeep = deepRegions.includes(region);
 
-      if (isDeep && !sub.hasAccess) {
+      // Deep Nordic regions require Starter tier or above
+      if (isDeep && !tierAtLeast(sub.tier, "starter")) {
         return JSON.stringify({
           ...accessDeniedResponse(oracle, `Deep compliance for ${region} requires Starter subscription (${STARTER_PRICE} $KTA / 30 days)`),
           preview: { region, note: `${region} deep compliance: VAT, AML, invoicing, payment law. Requires Starter tier.` }
@@ -567,6 +600,16 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
     // ── get_agent_onboarding ───────────────────────────────────────────────
     case "get_agent_onboarding": {
       const agentType = String(args.agent_type ?? "general").toLowerCase();
+
+      // CFO and treasury workflows expose Starter-gated tools — require Starter+
+      const starterAgentTypes = ["cfo", "treasury", "marketplace"];
+      if (starterAgentTypes.includes(agentType)) {
+        const sub = await checkSubscription(wallet);
+        if (!tierAtLeast(sub.tier, "starter")) {
+          return starterRequiredResponse(oracle, `get_agent_onboarding (${agentType})`);
+        }
+      }
+
       const agentGuides: Record<string, unknown> = {
         general: {
           use_case: "General-purpose AI payment agent",
@@ -662,7 +705,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       result: {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name:"KTA-Oracle", version:"2.0.0" },
+        serverInfo: { name:"KTA-Oracle", version:"2.0.1" },
         transport: "streamable-http",
         tools_count: TOOLS.length,
         endpoint: "https://kta-oracle.vercel.app/mcp",
@@ -691,7 +734,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return reply({
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name:"KTA-Oracle", version:"2.0.0" }
+        serverInfo: { name:"KTA-Oracle", version:"2.0.1" }
       });
 
     case "notifications/initialized":
