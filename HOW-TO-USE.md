@@ -175,7 +175,7 @@ curl -X POST https://kta-oracle.vercel.app/mcp \
 ```
 Returns: `price_usd`, `change_24h`, `change_7d`, `market_cap`, `volume_24h`, `circulating_supply`, `ath`.
 
-#### `get_sdk_snippet` _(new — Registration required)_
+#### `get_sdk_snippet` _(new)_
 Production-ready TypeScript/JavaScript code for any Keeta SDK operation. Returns working code — just `npm install @keetanetwork/keetanet-client` and run.
 ```bash
 curl -X POST https://kta-oracle.vercel.app/mcp \
@@ -291,6 +291,35 @@ GET  /terms                    Terms of Service
 GET  /privacy                  Privacy Policy
 GET  /legal                    Legal declaration
 ```
+
+---
+
+## Built-in Reasoning
+
+KTA-Oracle does not just return raw data — several tools include a `reasoning` field that tells AI agents what to do with the data. No external LLM required.
+
+| Tool | What reasoning provides |
+|------|------------------------|
+| `get_kta_rate` | Whether the rate is high/low vs recent baseline; whether it's a good time to convert |
+| `get_exchange_instructions` | Fee justification, route recommendation, AML flags decoded into plain English |
+| `compare_payment_rails` | Which rail to use and why — with savings in dollars |
+| `get_compliance` | VAT and AML thresholds decoded; action required vs informational |
+| `get_kta_market_data` | Market trend interpretation (bullish/bearish/neutral), volume signal, treasury timing advice |
+
+**Example response (get_kta_rate):**
+```json
+{
+  "currency": "USD",
+  "rate": 0.008432,
+  "reasoning": {
+    "summary": "Rate is within normal range. No special action needed.",
+    "action": "PROCEED",
+    "detail": "24h change is +1.2% — stable. Quality score: 98. Source: primary feed."
+  }
+}
+```
+
+Agents can use the `reasoning.action` field directly in decision logic: `PROCEED`, `WAIT`, `FLAG_AML`, `UPGRADE_TIER`, etc.
 
 ---
 
@@ -417,12 +446,17 @@ Send to the oracle wallet with your wallet address in the memo, then call `activ
 | Problem | Solution |
 |---------|----------|
 | Rate shows "fallback" | Normal — 4 sources tried. Retry in 60s. |
+| `get_kta_market_data` returns "unavailable" fields | CoinGecko rate limit hit — wait 60s and retry. Values fall back to cached rate. |
+| `get_sdk_snippet` access denied | Free preview (10 IP-locked calls/day) or Registration required (0.1 $KTA). |
+| `get_anchor_info` access denied | Requires Starter subscription (10 $KTA / 30 days). |
 | Access denied on compliance/validate | Requires Pro subscription (100 $KTA / month). |
+| `reasoning` field missing from response | Not all tools include reasoning. Tools with reasoning: `get_kta_rate`, `get_exchange_instructions`, `compare_payment_rails`, `get_compliance`, `get_kta_market_data`. |
 | Tool not found | Check spelling — all tool names are lowercase with underscores. |
 | Claude.ai connector fails | Use URL: `https://kta-oracle.vercel.app/mcp` (NOT `/sse`) |
 | Claude Desktop not connecting | Use URL: `https://kta-oracle.vercel.app/sse` (NOT `/mcp`) |
 | Wrong currency result | Use uppercase ISO 4217 codes: `USD` `EUR` `SEK` `JPY` `GBP` `AED` |
 | activate_subscription fails | wallet_address must start with `keeta_` |
+| `get_sdk_snippet` returns wrong network | Pass `"network":"test"` for testnet, `"network":"main"` for mainnet (default). |
 
 ---
 
