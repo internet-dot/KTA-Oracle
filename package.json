@@ -13,8 +13,8 @@
     "vercel-build": "tsc"
   },
   "dependencies": {
-    "@keetanetwork/keetanet-client": "0.16.1",
     "@keetanetwork/anchor": "0.0.50",
+    "@keetanetwork/keetanet-client": "0.16.1",
     "@modelcontextprotocol/sdk": "^1.0.0",
     "@vercel/kv": "^1.0.0",
     "express": "^4.18.2",
@@ -24,15 +24,37 @@
     "@types/express": "^4.17.21",
     "@types/node": "^20.0.0",
     "tsx": "^4.0.0",
-    "typescript": "^5.0.0"
+    "typescript": "^5.9.3"
   },
-  "engines": { "node": ">=18.0.0" },
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "keywords": [
-    "kta-oracle","keeta","kta","payment-oracle","autonomous",
-    "ai-agent","mcp-server","global","blockchain","fintech",
-    "visa-direct","agentverse","langchain","mcp",
-    "usd","eur","gbp","jpy","aed","sgd","sek","nok",
-    "model-context-protocol","payments","settlement"
+    "kta-oracle",
+    "keeta",
+    "kta",
+    "payment-oracle",
+    "autonomous",
+    "ai-agent",
+    "mcp-server",
+    "global",
+    "blockchain",
+    "fintech",
+    "visa-direct",
+    "agentverse",
+    "langchain",
+    "mcp",
+    "usd",
+    "eur",
+    "gbp",
+    "jpy",
+    "aed",
+    "sgd",
+    "sek",
+    "nok",
+    "model-context-protocol",
+    "payments",
+    "settlement"
   ],
   "license": "MIT"
 }

@@ -53,7 +53,7 @@ Config file location:
 
 ### MCP JSON-RPC
 ```bash
-# List all 13 tools
+# List all 16 tools
 curl -X POST https://kta-oracle.vercel.app/mcp \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","method":"tools/list","id":1}'
@@ -84,9 +84,9 @@ Understands plain English: "What is KTA in USD?" / "Compare SWIFT vs Keeta"
 
 ---
 
-## MCP Tools — Complete Reference
+## MCP Tools — Complete Reference (16 tools)
 
-### Registration Tier (0.1 $KTA · 20 calls/day)
+### Free / Registration Tier (Free preview: 10 IP-locked · Registration: 0.1 $KTA · 20 calls/day)
 
 #### `get_kta_rate`
 Live $KTA exchange rate for any of 55+ currencies. Returns rate, quality score, recommendation, fee example.
@@ -166,6 +166,25 @@ curl -X POST https://kta-oracle.vercel.app/mcp \
   -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"get_legal_rights","arguments":{"format":"full"}},"id":1}'
 ```
 
+#### `get_kta_market_data` _(new)_
+Live $KTA market data: price, market cap, 24h volume, price change %, circulating supply, ATH. Use before large conversions or treasury decisions.
+```bash
+curl -X POST https://kta-oracle.vercel.app/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"get_kta_market_data","arguments":{}},"id":1}'
+```
+Returns: `price_usd`, `change_24h`, `change_7d`, `market_cap`, `volume_24h`, `circulating_supply`, `ath`.
+
+#### `get_sdk_snippet` _(new — Registration required)_
+Production-ready TypeScript/JavaScript code for any Keeta SDK operation. Returns working code — just `npm install @keetanetwork/keetanet-client` and run.
+```bash
+curl -X POST https://kta-oracle.vercel.app/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"get_sdk_snippet","arguments":{"operation":"send_kta","network":"main"}},"id":1}'
+# Operations: create_wallet | send_kta | check_balance | atomic_swap | create_token | subscribe_oracle | read_history
+# Networks: main | test
+```
+
 ---
 
 ### Starter Tier (10 $KTA / 30 days — unlimited calls)
@@ -197,6 +216,16 @@ curl -X POST https://kta-oracle.vercel.app/mcp \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"check_payment_status","arguments":{"transaction_id":"tx_abc123"}},"id":1}'
 ```
+
+#### `get_anchor_info` _(new — Starter required)_
+Keeta anchor ecosystem: FX swaps, cross-chain asset movement (Keeta ↔ Base/Ethereum/SWIFT/ACH), KYC identity verification, username resolution, push notifications. Use when planning cross-rail or cross-chain payment flows.
+```bash
+curl -X POST https://kta-oracle.vercel.app/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"get_anchor_info","arguments":{"service":"all"}},"id":1}'
+# Services: all | fx | kyc | asset_movement | username | notifications
+```
+Returns: available anchor services, SDK methods, integration guide, cross-chain destinations.
 
 ---
 
@@ -233,7 +262,7 @@ curl "https://kta-oracle.vercel.app/compliance?region=SE&section=aml"
 
 ### Business Tier (300 $KTA / month — all tools + priority support)
 
-All 13 tools included. Same tool access as Pro plus priority support and direct line to [@Elemzir on X](https://x.com/Elemzir).
+All 16 tools included. Same tool access as Pro plus priority support and direct line to [@Elemzir on X](https://x.com/Elemzir).
 
 ---
 
@@ -302,8 +331,11 @@ POST /mcp
 # get_agent_onboarding      → START HERE: wallet creation + payment + activation code
 # get_oracle_info           → discover capabilities + pricing
 # get_kta_rate(USD)         → check live rate
+# get_kta_market_data       → market cap, volume, price change (treasury decisions)
 # compare_payment_rails     → justify savings
+# get_sdk_snippet(send_kta) → production code for your runtime (Registration+)
 # get_exchange_instructions → exact execution plan + SDK code (Starter+)
+# get_anchor_info(fx)       → cross-chain/cross-rail routes (Starter+)
 # activate_subscription     → unlock full access after sending KTA
 ```
 

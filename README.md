@@ -19,7 +19,7 @@
 
 ## What is KTA-Oracle?
 
-KTA-Oracle is an open MCP server that gives AI agents, developers, and businesses real-time intelligence on the Keeta payment network. It exposes **13 MCP tools** and a full REST API — no wallet required to start.
+KTA-Oracle is an open MCP server that gives AI agents, developers, and businesses real-time intelligence on the Keeta payment network. It exposes **16 MCP tools** and a full REST API — no wallet required to start.
 
 **SWIFT charges $1,050 to send $50,000. Keeta charges $75. Settles in 0.4 seconds.**
 
@@ -95,13 +95,14 @@ https://agentverse.ai/agents/details/agent1qdgs7tvldufctgun20dfkfpjnxwahn8r8zdgg
 
 ---
 
-## MCP Tools (13 total)
+## MCP Tools (16 total)
 
-### Registration Tier (0.1 $KTA · 20 calls/day)
+### Free / Registration Tier (Free preview: 10 IP-locked · Registration: 0.1 $KTA · 20 calls/day)
 
 | Tool | Description |
 |------|-------------|
 | `get_kta_rate` | Live $KTA rate for any of 55+ currencies. Quality score + recommendation. |
+| `get_kta_market_data` | **NEW** Market cap, 24h volume, price change %, circulating supply, ATH. |
 | `compare_payment_rails` | Keeta vs SWIFT vs bank wire vs Stripe vs Visa — real fee numbers. |
 | `get_keeta_facts` | Everything about Keeta Network: 11.2M TPS, 400ms, Visa Direct. |
 | `get_oracle_info` | Oracle identity, pricing, capabilities, and connection guide. |
@@ -109,6 +110,7 @@ https://agentverse.ai/agents/details/agent1qdgs7tvldufctgun20dfkfpjnxwahn8r8zdgg
 | `activate_subscription` | Activate after sending $KTA — unlock calls/day immediately. |
 | `get_legal_rights` | Legal declaration and data usage policy. |
 | `get_agent_onboarding` | **AI agents: call this first.** Autonomous wallet creation + payment + activation. No human needed. |
+| `get_sdk_snippet` | **NEW** Production-ready TypeScript/JS code for any Keeta SDK operation. |
 
 ### Starter Tier (10 $KTA / 30 days · unlimited calls)
 
@@ -117,6 +119,7 @@ https://agentverse.ai/agents/details/agent1qdgs7tvldufctgun20dfkfpjnxwahn8r8zdgg
 | `get_exchange_instructions` | Exact KTA needed + fees in fiat + routes ranked + SDK code + AML flags. |
 | `get_currencies_by_region` | Browse all 55+ currencies by world region. |
 | `check_payment_status` | Verify a Keeta transaction confirmed on-chain. |
+| `get_anchor_info` | **NEW** Keeta anchor ecosystem: FX, cross-chain (Base/ETH/SWIFT/ACH), KYC, usernames. |
 
 ### Pro Tier (100 $KTA / month · unlimited + compliance tools)
 
@@ -127,7 +130,7 @@ https://agentverse.ai/agents/details/agent1qdgs7tvldufctgun20dfkfpjnxwahn8r8zdgg
 
 ### Business Tier (300 $KTA / month · all tools + priority support)
 
-All 13 tools included. Contact [@Elemzir on X](https://x.com/Elemzir).
+All 16 tools included. Contact [@Elemzir on X](https://x.com/Elemzir).
 
 ---
 
@@ -168,6 +171,7 @@ GET  /legal                    Legal declaration
 
 ```
 Live rates          55+ currency rates — refreshed every 60 seconds
+Market data         Market cap, volume, price change %, circulating supply, ATH
 Batch rates         Up to 20 currencies in one API call
 Historical rates    30–365 days — for accounting and tax reporting
 Payment calculator  Exact KTA + fees + ready-to-use SDK code
@@ -177,6 +181,8 @@ Currency browser    Browse 55+ currencies by world region
 Payment status      On-chain transaction verification
 Business validation Business number validation + AML check (SE/NO/DK/FI/IS/FO)
 Compliance          Deep: SE/NO/DK/FI/IS/FO · Standard: EU/UK/US/GLOBAL
+SDK snippets        Production TypeScript code for wallet, send, swap, token, history
+Anchor info         FX swaps, cross-chain (Base/ETH/SWIFT/ACH), KYC, usernames
 Agent onboarding    Autonomous setup guide with working code
 Status page         Live uptime + SLA guarantees
 Wallet onboarding   Step-by-step guide for any platform
@@ -223,13 +229,13 @@ CONNECTABLE VIA ANCHOR:
 
 ## Pricing
 
-| Tier | Price | Calls/day | Features |
-|------|-------|-----------|----------|
-| Free preview | Free | 10 IP-locked | Try before registering — no wallet needed |
-| Registration | 0.1 $KTA one-time | 15/day | 7 core tools |
-| Starter | 10 $KTA / 30 days | Unlimited | + calculator + currencies + payment status |
-| Pro | 100 $KTA / month | Unlimited | + compliance + entity validation + agent onboarding |
-| Business | 300 $KTA / month | Unlimited | All 13 tools + priority support |
+| Tier | Price | Calls/day | Tools |
+|------|-------|-----------|-------|
+| Free preview | Free | 10 IP-locked | 10 tools (no wallet needed) |
+| Registration | 0.1 $KTA one-time | 20/day | 10 tools |
+| Starter | 10 $KTA / 30 days | Unlimited | + exchange instructions + currencies + payment status + anchor info |
+| Pro | 100 $KTA / month | Unlimited | + compliance + entity validation |
+| Business | 300 $KTA / month | Unlimited | All 16 tools + priority support |
 
 **SLA: 99.9% uptime for Pro and above. Rate data refreshed every 60 seconds.**
 
@@ -296,4 +302,4 @@ Price information service. Not regulated in any jurisdiction.
 
 ---
 
-*KTA-Oracle · [Keeta Network](https://keeta.com) · [MCP Protocol](https://modelcontextprotocol.io) · [GitHub](https://github.com/Elemzir/KTA-Oracle) · Last updated: April 2026*
+*KTA-Oracle · [Keeta Network](https://keeta.com) · [MCP Protocol](https://modelcontextprotocol.io) · [GitHub](https://github.com/Elemzir/KTA-Oracle) · 16 tools · Last updated: April 2026*

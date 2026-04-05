@@ -200,6 +200,57 @@ const RATE_SOURCES = [
   }
 ];
 
+// ── MARKET DATA ─────────────────────────────────────────────────────────────
+
+export interface MarketData {
+  price_usd: number;
+  market_cap_usd: number | null;
+  volume_24h_usd: number | null;
+  price_change_24h_pct: number | null;
+  price_change_7d_pct: number | null;
+  circulating_supply: number | null;
+  ath_usd: number | null;
+  source: string;
+  fetchedAt: number;
+}
+
+export async function fetchMarketData(): Promise<MarketData> {
+  try {
+    const r = await fetch(
+      "https://api.coingecko.com/api/v3/coins/keeta?localization=false&tickers=false&community_data=false&developer_data=false",
+      { signal: AbortSignal.timeout(7000) }
+    );
+    if (r.ok) {
+      const d = await r.json() as Record<string, unknown>;
+      const md = d.market_data as Record<string, Record<string, number>> | undefined;
+      return {
+        price_usd:            md?.current_price?.usd        ?? 0,
+        market_cap_usd:       md?.market_cap?.usd           ?? null,
+        volume_24h_usd:       md?.total_volume?.usd         ?? null,
+        price_change_24h_pct: (d.market_data as Record<string, number> | undefined)?.price_change_percentage_24h ?? null,
+        price_change_7d_pct:  (d.market_data as Record<string, number> | undefined)?.price_change_percentage_7d  ?? null,
+        circulating_supply:   md?.circulating_supply?.usd   ?? null,
+        ath_usd:              md?.ath?.usd                  ?? null,
+        source:               "CoinGecko",
+        fetchedAt:            Date.now()
+      };
+    }
+  } catch { /* fall through to rate-cache fallback */ }
+
+  const cache = await fetchRates();
+  return {
+    price_usd:            cache.rates.usd ?? 0,
+    market_cap_usd:       null,
+    volume_24h_usd:       null,
+    price_change_24h_pct: null,
+    price_change_7d_pct:  null,
+    circulating_supply:   null,
+    ath_usd:              null,
+    source:               cache.source + " (full market data temporarily unavailable)",
+    fetchedAt:            Date.now()
+  };
+}
+
 async function saveRatesToKV(rates: Record<string, number>, source: string): Promise<void> {
   await kvSet("rates:snapshot", { rates, source, savedAt: Date.now() }, SECONDS_IN_DAY * 7);
 }

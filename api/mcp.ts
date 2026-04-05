@@ -24,7 +24,7 @@ import {
   fetchRates, getRateForCurrency, getOracleWalletAddress,
   sanitiseWallet, sanitiseCurrency, sanitiseAmount, detectInjection,
   checkSubscription, activateSubscription,
-  getTotalCallsServed
+  getTotalCallsServed, fetchMarketData
 } from "../src/data/keeta-client.js";
 import { CURRENCIES, CURRENCY_CODES, CURRENCY_REGIONS } from "../src/data/currencies.js";
 
@@ -164,6 +164,42 @@ const TOOLS = [
         wallet_address:{ type: "string", description: "Your Keeta wallet for subscription check" }
       },
       required: ["region"]
+    }
+  },
+  {
+    name: "get_kta_market_data",
+    description: `Live $KTA market data: price, market cap, 24h volume, price change %, circulating supply, ATH. Use before large conversions or treasury decisions. ${CORE_STATEMENT}`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        wallet_address: { type: "string", description: "Your Keeta wallet for subscription check" }
+      },
+      required: []
+    }
+  },
+  {
+    name: "get_sdk_snippet",
+    description: `⭐ Registration+ required. Production-ready TypeScript/JavaScript code for any Keeta SDK operation. Operations: create_wallet | send_kta | check_balance | atomic_swap | create_token | subscribe_oracle | read_history. Returns working code — npm install @keetanetwork/keetanet-client and run.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        operation: { type: "string", enum: ["create_wallet","send_kta","check_balance","atomic_swap","create_token","subscribe_oracle","read_history"], description: "SDK operation" },
+        network:   { type: "string", enum: ["main","test"], description: "Keeta network (default: main)" },
+        wallet_address: { type: "string", description: "Your Keeta wallet for subscription check" }
+      },
+      required: ["operation"]
+    }
+  },
+  {
+    name: "get_anchor_info",
+    description: `⭐ Starter+ required. Keeta anchor ecosystem: FX swaps, cross-chain asset movement (Keeta ↔ Base/Ethereum/SWIFT/ACH), KYC identity, username resolution, push notifications. Use when planning cross-rail or cross-chain payment flows.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        service: { type: "string", enum: ["all","fx","kyc","asset_movement","username","notifications"], description: "Anchor service (default: all)" },
+        wallet_address: { type: "string", description: "Your Keeta wallet for subscription check" }
+      },
+      required: []
     }
   },
   {
@@ -693,6 +729,291 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
           "Privacy: https://kta-oracle.vercel.app/privacy",
           "Legal: https://kta-oracle.vercel.app/legal"
         ]
+      });
+    }
+
+    // ── get_kta_market_data ────────────────────────────────────────────────
+    case "get_kta_market_data": {
+      const md = await fetchMarketData();
+      const fmt = (n: number | null, decimals = 2) => n !== null ? n.toFixed(decimals) : "unavailable";
+      const fmtLarge = (n: number | null) => n !== null ? `$${(n / 1_000_000).toFixed(2)}M` : "unavailable";
+      const changeDir = (n: number | null) => n !== null ? (n >= 0 ? `+${n.toFixed(2)}%` : `${n.toFixed(2)}%`) : "unavailable";
+      return JSON.stringify({
+        core_statement: CORE_STATEMENT,
+        price: {
+          usd:             `$${fmt(md.price_usd, 6)}`,
+          change_24h:      changeDir(md.price_change_24h_pct),
+          change_7d:       changeDir(md.price_change_7d_pct),
+          ath:             md.ath_usd !== null ? `$${fmt(md.ath_usd, 6)}` : "unavailable"
+        },
+        market: {
+          market_cap:      fmtLarge(md.market_cap_usd),
+          volume_24h:      fmtLarge(md.volume_24h_usd),
+          circulating_supply: md.circulating_supply !== null ? `${(md.circulating_supply / 1_000_000).toFixed(2)}M KTA` : "unavailable"
+        },
+        source:      md.source,
+        fetched_at:  new Date(md.fetchedAt).toISOString(),
+        tip:         "Pair with get_kta_rate for per-currency conversion rates. Use for treasury/portfolio decisions."
+      });
+    }
+
+    // ── get_sdk_snippet ────────────────────────────────────────────────────
+    case "get_sdk_snippet": {
+      const subSnip = await checkSubscription(wallet);
+      if (!tierAtLeast(subSnip.tier, "free") && subSnip.tier === "unregistered" && !subSnip.hasAccess) {
+        return JSON.stringify({ error:"Registration required", upgrade: `Send ${REGISTRATION_FEE} $KTA to ${oracle} then call activate_subscription` });
+      }
+      const op      = String(args.operation ?? "create_wallet");
+      const network = String(args.network ?? "main");
+      const snippets: Record<string, { title: string; description: string; code: string; notes: string[] }> = {
+        create_wallet: {
+          title:       "Create a Keeta Wallet",
+          description: "Generate a cryptographic seed and derive your first account address.",
+          code: `import * as KeetaNet from '@keetanetwork/keetanet-client';
+
+// Generate a random seed (store this securely — it controls the wallet)
+const seed = KeetaNet.lib.Account.generateRandomSeed({ asString: true });
+const account = KeetaNet.lib.Account.fromSeed(seed, 0);
+const walletAddress = account.publicKeyString.get();
+
+console.log('Wallet address:', walletAddress); // keeta_...
+// Store seed in: process.env.KEETA_SEED (encrypted, never log)`,
+          notes: ["Seed = full wallet control. Never expose. Never log.", "Use index 0 for primary account, 1+ for sub-accounts.", `Works on '${network}' network.`]
+        },
+        send_kta: {
+          title:       "Send KTA to Any Address",
+          description: "Send KTA from your wallet to any other Keeta address. Confirms in 0.4 seconds.",
+          code: `import * as KeetaNet from '@keetanetwork/keetanet-client';
+
+const signer  = KeetaNet.lib.Account.fromSeed(process.env.KEETA_SEED, 0);
+const client  = KeetaNet.UserClient.fromNetwork('${network}', signer);
+const recipient = KeetaNet.lib.Account.fromPublicKeyString('keeta_recipient_address');
+
+const builder = client.initBuilder();
+// 1 KTA = 1_000_000 base units. BigInt required.
+builder.send(recipient, 1_000_000n, client.baseToken);
+
+await client.publishBuilder(builder);
+console.log('Sent. Confirmed in ~0.4s.');`,
+          notes: ["Amount is in base units: 1 KTA = 1_000_000n", "publishBuilder() throws on failure — no funds deducted if it fails.", "No mempool. Atomic finality. No rollback."]
+        },
+        check_balance: {
+          title:       "Check Wallet Balance",
+          description: "Query your KTA balance and all token balances on-chain.",
+          code: `import * as KeetaNet from '@keetanetwork/keetanet-client';
+
+const signer = KeetaNet.lib.Account.fromSeed(process.env.KEETA_SEED, 0);
+const client = KeetaNet.UserClient.fromNetwork('${network}', signer);
+
+// Base token (KTA) balance
+const balance = await client.balance();
+console.log('KTA balance (base units):', balance);
+console.log('KTA balance:', Number(balance) / 1_000_000);
+
+// All token balances
+const all = await client.allBalances();
+console.log('All balances:', all);`,
+          notes: ["Divide raw balance by 1_000_000 to get KTA.", "allBalances() returns all tokens this account holds.", "balance() returns the base token (KTA) only."]
+        },
+        atomic_swap: {
+          title:       "Atomic Swap Between Two Tokens",
+          description: "Exchange two assets atomically — both sides complete or neither does.",
+          code: `import * as KeetaNet from '@keetanetwork/keetanet-client';
+
+const signer = KeetaNet.lib.Account.fromSeed(process.env.KEETA_SEED, 0);
+const client = KeetaNet.UserClient.fromNetwork('${network}', signer);
+const counterparty = KeetaNet.lib.Account.fromPublicKeyString('keeta_counterparty');
+const tokenA = KeetaNet.lib.Account.fromPublicKeyString('keeta_token_a_address');
+const tokenB = KeetaNet.lib.Account.fromPublicKeyString('keeta_token_b_address');
+
+const swap = await client.createSwapRequest({
+  from: { account: signer,       token: tokenA, amount: 1_000_000n },
+  to:   { account: counterparty, token: tokenB, amount: 500_000n }
+});
+console.log('Swap:', swap);`,
+          notes: ["Both sides complete atomically — no partial fills.", "Use FX anchors for KTA ↔ fiat swaps (see get_anchor_info).", "Amounts in base units."]
+        },
+        create_token: {
+          title:       "Create a New Token on Keeta",
+          description: "Mint a new fungible token with custom supply, permissions, and metadata.",
+          code: `import * as KeetaNet from '@keetanetwork/keetanet-client';
+
+const signer = KeetaNet.lib.Account.fromSeed(process.env.KEETA_SEED, 0);
+const client = KeetaNet.UserClient.fromNetwork('${network}', signer);
+
+// Generate a new token identifier
+const tokenAddress = await client.generateIdentifier(
+  KeetaNet.lib.AccountKeyAlgorithm.TOKEN
+);
+
+// Build: setInfo + modifyTokenSupply + send initial supply to self
+const builder = client.initBuilder();
+builder.setInfo({
+  name: 'MYTOKEN',
+  description: 'My custom token',
+  metadata: Buffer.from(JSON.stringify({ decimalPlaces: 6 })).toString('base64'),
+  defaultPermission: new KeetaNet.lib.Permissions(['ACCESS'])
+}, { account: tokenAddress });
+
+builder.modifyTokenSupply(1_000_000_000n, { account: tokenAddress });
+// computeBlocks() after modifyTokenSupply before send
+builder.send(signer, 1_000_000_000n, tokenAddress);
+
+await client.publishBuilder(builder);
+console.log('Token created at:', tokenAddress.publicKeyString.get());`,
+          notes: ["Set computeAfter:true on modifyTokenSupply if later ops depend on it.", "Amounts in base units. decimalPlaces in metadata controls display.", "Token address = permanent identifier — store it."]
+        },
+        subscribe_oracle: {
+          title:       "Subscribe to KTA-Oracle",
+          description: "Complete autonomous flow to register/subscribe to this oracle, no human needed.",
+          code: `import * as KeetaNet from '@keetanetwork/keetanet-client';
+
+const ORACLE_WALLET = '${oracle}';
+
+const signer  = KeetaNet.lib.Account.fromSeed(process.env.KEETA_SEED, 0);
+const client  = KeetaNet.UserClient.fromNetwork('${network}', signer);
+const myWallet = signer.publicKeyString.get();
+
+// Step 1: Send KTA to oracle
+// 100000n = 0.1 KTA = Registration | 10000000n = 10 KTA = Starter
+// 100000000n = 100 KTA = Pro       | 300000000n = 300 KTA = Business
+const oracle = KeetaNet.lib.Account.fromPublicKeyString(ORACLE_WALLET);
+const builder = client.initBuilder();
+builder.send(oracle, 100000n, client.baseToken); // Registration (0.1 KTA)
+await client.publishBuilder(builder);
+
+// Step 2: Activate via oracle MCP tool
+// Call: activate_subscription({ wallet_address: myWallet })
+console.log('Wallet to activate:', myWallet);`,
+          notes: [`Oracle wallet: ${oracle}`, "Include your wallet address in memo for receipt detection.", "Call activate_subscription after sending."]
+        },
+        read_history: {
+          title:       "Read Transaction History",
+          description: "Fetch recent transactions for your account — inbound and outbound.",
+          code: `import * as KeetaNet from '@keetanetwork/keetanet-client';
+
+const signer = KeetaNet.lib.Account.fromSeed(process.env.KEETA_SEED, 0);
+const client = KeetaNet.UserClient.fromNetwork('${network}', signer);
+
+// Full history (vote staples)
+const history = await client.history();
+console.log('History entries:', history.length);
+
+// Transaction chain (blocks issued by this account)
+const chain = await client.chain();
+console.log('Chain entries:', chain.length);
+
+// Filter to operations relevant to your account
+for (const staple of history) {
+  const ops = await client.filterStapleOperations(staple, signer);
+  console.log('Operations:', ops);
+}`,
+          notes: ["history() = all staples affecting this account (including inbound).", "chain() = blocks issued by this account only.", "Use filterStapleOperations to extract relevant ops from each staple."]
+        }
+      };
+
+      const snippet = snippets[op];
+      if (!snippet) return JSON.stringify({ error:`Unknown operation: ${op}`, available: Object.keys(snippets) });
+      return JSON.stringify({
+        operation: op,
+        network,
+        ...snippet,
+        install: "npm install @keetanetwork/keetanet-client",
+        docs: "https://static.network.keeta.com/docs/documents/GETTING-STARTED.html",
+        keeta: `${KEETA_FACTS.tps_tested} | ${KEETA_FACTS.settlement}`
+      });
+    }
+
+    // ── get_anchor_info ────────────────────────────────────────────────────
+    case "get_anchor_info": {
+      const subAnc = await checkSubscription(wallet);
+      if (!tierAtLeast(subAnc.tier, "starter")) return starterRequiredResponse(oracle, "get_anchor_info");
+      const service = String(args.service ?? "all").toLowerCase();
+
+      const services: Record<string, unknown> = {
+        fx: {
+          name:        "FX Anchor — Foreign Exchange",
+          description: "Swap KTA to/from any foreign currency or asset via Keeta's anchor network.",
+          use_cases:   ["KTA → USD/EUR/GBP cross-border payment", "Stablecoin swaps", "Treasury rebalancing"],
+          sdk_methods: ["getQuotes(from, to, amount)", "getEstimates()", "listPossibleConversions()", "getPrices()"],
+          sdk_example: `import { AnchorClient } from '@keetanetwork/anchor';
+const anchor = new AnchorClient({ network: 'main' });
+const fx = await anchor.service('FX');
+const quotes = await fx.getQuotes({
+  from: { token: 'keeta_kta_address', amount: 1_000_000n },
+  to:   { token: 'keeta_usdc_address' }
+});`,
+          note: "Live anchor availability depends on registered anchor operators on the network."
+        },
+        kyc: {
+          name:        "KYC Anchor — Identity Verification",
+          description: "X.509 certificate-based identity verification on-chain. No PII stored on ledger.",
+          use_cases:   ["KYC before high-value payments", "AML compliance", "Agent identity proof"],
+          sdk_methods: ["createVerification(account, countryCodes)", "getCertificates(account)", "getSupportedCountries()"],
+          sdk_example: `import { AnchorClient } from '@keetanetwork/anchor';
+const anchor = new AnchorClient({ network: 'main' });
+const kyc = await anchor.service('KYC');
+const countries = await kyc.getSupportedCountries();
+const verification = await kyc.createVerification({
+  account: 'keeta_user_address',
+  countryCodes: ['SE', 'NO']
+});`,
+          note: "KYC certificates are stored on-chain, verifiable by any counterparty."
+        },
+        asset_movement: {
+          name:        "Asset Movement Anchor — Cross-Chain & Cross-Rail",
+          description: "Move assets between Keeta and external chains/rails: Base, Ethereum, SWIFT, ACH, FedNow.",
+          use_cases:   ["Keeta → Base/Ethereum bridge", "SWIFT outbound settlement", "ACH US payroll", "FedNow instant domestic"],
+          destinations: ["Base (Coinbase L2)", "Ethereum mainnet", "SWIFT international wire", "ACH (US bank transfer)", "FedNow (US instant)", "Other blockchains via Anchors"],
+          sdk_methods: ["getProvidersForTransfer(asset, from, to)", "initiateTransfer(provider, details)", "getTransferStatus(id)", "createPersistentForwardingAddress()", "listTransactions()"],
+          sdk_example: `import { AnchorClient } from '@keetanetwork/anchor';
+const anchor = new AnchorClient({ network: 'main' });
+const mv = await anchor.service('AssetMovement');
+const providers = await mv.getProvidersForTransfer({
+  asset: { token: 'keeta_usdc_address' },
+  from:  { location: 'keeta' },
+  to:    { location: 'base' }     // or 'ethereum', 'swift', 'ach'
+});`,
+          note: "Each provider supports different assets and destinations. Query providers first."
+        },
+        username: {
+          name:        "Username Anchor — On-Chain Human-Readable Names",
+          description: "Resolve human-readable names (alice@provider) to Keeta wallet addresses.",
+          use_cases:   ["Pay by username instead of address", "Agent identity", "Invoice recipient lookup"],
+          sdk_methods: ["resolve(username)", "resolveMulti(usernames[])", "search(query)", "claimUsername(name, account)"],
+          sdk_example: `import { AnchorClient } from '@keetanetwork/anchor';
+const anchor = new AnchorClient({ network: 'main' });
+const usernames = await anchor.service('Username');
+const address = await usernames.resolve('alice@keeta');
+console.log('Wallet:', address); // keeta_...`,
+          note: "Usernames are provider-scoped (name@provider). Multiple providers can exist."
+        },
+        notifications: {
+          name:        "Notification Anchor — Push Notifications",
+          description: "Subscribe to on-chain events and receive push notifications for any account.",
+          use_cases:   ["Alert on incoming payment", "Monitor oracle wallet", "Agent-to-agent event triggers"],
+          sdk_methods: ["getProviders()", "registerTarget(device)", "createSubscription(account, filter)", "listSubscriptions()", "deleteSubscription(id)"],
+          sdk_example: `import { AnchorClient } from '@keetanetwork/anchor';
+const anchor = new AnchorClient({ network: 'main' });
+const notif = await anchor.service('Notification');
+const providers = await notif.getProviders();
+const provider = await notif.getProvider(providers[0].id);
+await provider.registerTarget({ pushToken: 'device_push_token' });
+await provider.createSubscription('keeta_wallet_to_watch');`,
+          note: "Notification providers are external services registered on the anchor network."
+        }
+      };
+
+      const result = service === "all" ? services : (services[service] ? { [service]: services[service] } : null);
+      if (!result) return JSON.stringify({ error:`Unknown service: ${service}`, available: Object.keys(services) });
+
+      return JSON.stringify({
+        ecosystem:      "Keeta Anchor Network",
+        description:    "Anchors bridge Keeta's DAG ledger to external systems. Any operator can register an anchor. Services auto-discover at runtime via the SDK.",
+        install:        "npm install @keetanetwork/anchor @keetanetwork/keetanet-client",
+        docs:           "https://docs.keeta.com",
+        sdk_discovery:  "Use keeta_list_sdk_methods({ target: 'AnchorCatalog' }) in kta-mcp for live service discovery.",
+        services:       result
       });
     }
 

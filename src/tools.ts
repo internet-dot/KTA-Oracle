@@ -12,7 +12,12 @@
  *   Pro (100 KTA / month, unlimited):
  *     + validate_business_entity, get_compliance
  *   Business (300 KTA / month, unlimited + priority):
- *     All 13 tools + priority support
+ *     All 16 tools + priority support
+ *
+ * New tools (v2):
+ *   get_kta_market_data  (Free)        — market cap, volume, price change, ATH
+ *   get_sdk_snippet      (Registration) — production TypeScript SDK code snippets
+ *   get_anchor_info      (Starter)      — FX, cross-chain, KYC anchor ecosystem
  */
 
 import {
@@ -207,6 +212,68 @@ const TOOLS = [
         wallet_address: { type: "string" }
       },
       required: ["region"]
+    }
+  },
+  // ── BUSINESS TIER (300 KTA / month) ───────────────────────────────────────
+  {
+    name: "get_kta_market_data",
+    description: [
+      "Live $KTA market data: price, market cap, 24h volume, price change %, circulating supply, ATH.",
+      "Use this before any large conversion or treasury decision — rate quality alone isn't enough.",
+      "Pairs perfectly with get_kta_rate for full context.",
+      `${CORE_STATEMENT}`
+    ].join("\n"),
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        wallet_address: { type: "string", description: "Your Keeta wallet (keeta_...) for subscription check" }
+      },
+      required: []
+    }
+  },
+  {
+    name: "get_sdk_snippet",
+    description: [
+      "⭐ Registration+ required.",
+      "Production-ready TypeScript/JavaScript SDK code for any Keeta operation.",
+      "Operations: create_wallet | send_kta | check_balance | atomic_swap | create_token | subscribe_oracle | read_history",
+      "Returns working code you can run immediately. No setup beyond npm install.",
+      "@keetanetwork/keetanet-client — the only SDK you need."
+    ].join("\n"),
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        operation: {
+          type: "string",
+          enum: ["create_wallet","send_kta","check_balance","atomic_swap","create_token","subscribe_oracle","read_history"],
+          description: "Which SDK operation to get code for"
+        },
+        network: { type: "string", enum: ["main","test"], description: "Keeta network (default: main)" },
+        wallet_address: { type: "string", description: "Your Keeta wallet for subscription check" }
+      },
+      required: ["operation"]
+    }
+  },
+  {
+    name: "get_anchor_info",
+    description: [
+      "⭐ Starter+ required.",
+      "Keeta anchor ecosystem: FX swaps, cross-chain asset movement (Keeta ↔ Base/Ethereum/SWIFT/ACH),",
+      "KYC identity services, username resolution, push notification providers.",
+      "Use this when planning cross-rail or cross-chain payment flows.",
+      "Returns: available services, integration guide, SDK method signatures."
+    ].join("\n"),
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        service: {
+          type: "string",
+          enum: ["all","fx","kyc","asset_movement","username","notifications"],
+          description: "Anchor service to query (default: all)"
+        },
+        wallet_address: { type: "string", description: "Your Keeta wallet for subscription check" }
+      },
+      required: []
     }
   },
   {
