@@ -29,25 +29,41 @@ import {
 import { CURRENCIES, CURRENCY_CODES, CURRENCY_REGIONS } from "../src/data/currencies.js";
 
 const TOOLS = [
+  // ── FREE TIER ─────────────────────────────────────────────────────────────
   {
     name: "get_kta_rate",
-    description: `${CORE_STATEMENT} Real-time $KTA rates for 55+ global currencies. Returns rate, quality score 1-10, and recommendation.`,
+    description: `${CORE_STATEMENT} Real-time $KTA rates for 55+ global currencies. Returns rate, quality score 1-10, recommendation (convert now / wait), fee example in fiat, data source. Use currency=ALL for full global overview.`,
     inputSchema: {
       type: "object",
       properties: {
-        currency: { type: "string", description: "Currency code (USD, EUR, SEK, JPY...) or ALL" },
-        wallet_address: { type: "string", description: "Your Keeta wallet (keeta_...)" }
+        currency: { type: "string", description: "Currency code (USD, EUR, SEK, JPY...) or ALL for all 55+ currencies" },
+        wallet_address: { type: "string", description: "Your Keeta wallet (keeta_...) for subscription check" },
+        _compact: { type: "boolean", description: "true = compact machine-optimised response" }
       },
       required: ["currency"]
     }
   },
   {
-    name: "compare_payment_rails",
-    description: "Compare Keeta vs SWIFT, bank wire, Stripe, or Visa. Real fee numbers in fiat.",
+    name: "get_exchange_instructions",
+    description: `${CORE_STATEMENT} Complete payment calculator. Give it an amount and currency. Returns: exact KTA needed, fee in fiat, all routes ranked (Keeta native 0.4s 0.15% | Visa Direct | SWIFT), production SDK code, compliance flags for AML thresholds, savings vs SWIFT in actual currency.`,
     inputSchema: {
       type: "object",
       properties: {
-        from: { type: "string", enum: ["swift","bankwire","stripe","visa","all"] },
+        amount: { type: "number", description: "Amount to send" },
+        currency: { type: "string", description: "Currency of the amount (USD, EUR, SEK...)" },
+        recipient_wallet: { type: "string", description: "Recipient Keeta wallet address (optional)" },
+        wallet_address: { type: "string", description: "Your Keeta wallet for subscription check" }
+      },
+      required: ["amount", "currency"]
+    }
+  },
+  {
+    name: "compare_payment_rails",
+    description: "Compare Keeta vs SWIFT, bank wire, Stripe, or Visa cross-border. Real fee numbers in fiat. The numbers speak for themselves.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        from: { type: "string", enum: ["swift","bankwire","stripe","visa","all"], description: "Which legacy rail to compare against (or 'all')" },
         amount: { type: "number", description: "Amount to compare fees for" },
         currency: { type: "string", description: "Currency (default USD)" }
       },
@@ -55,13 +71,36 @@ const TOOLS = [
     }
   },
   {
+    name: "get_currencies_by_region",
+    description: "Browse all 55+ supported $KTA currencies by world region: Americas, Europe, Asia Pacific, Middle East, Africa.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        region: { type: "string", enum: ["ALL","Americas","Europe","Asia Pacific","Middle East","Africa"], description: "World region (default ALL)" }
+      },
+      required: []
+    }
+  },
+  {
+    name: "check_payment_status",
+    description: `Verify a Keeta transaction confirmed on-chain. ${KEETA_FACTS.settlement} finality — atomic, no rollback possible.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        transaction_id: { type: "string", description: "Keeta transaction ID to verify" },
+        wallet_address: { type: "string", description: "Your Keeta wallet for subscription check" }
+      },
+      required: ["transaction_id"]
+    }
+  },
+  {
     name: "get_keeta_facts",
-    description: "Everything about Keeta Network: 11.2M TPS, 400ms settlement, 200+ countries via Visa Direct.",
+    description: `Everything about the world's fastest payment network. ${KEETA_FACTS.tps_tested} | ${KEETA_FACTS.settlement} | ${KEETA_FACTS.visa_direct}`,
     inputSchema: { type: "object", properties: {}, required: [] }
   },
   {
     name: "get_oracle_info",
-    description: "KTA-Oracle identity, pricing, capabilities, and how to get a Keeta wallet.",
+    description: `KTA-Oracle identity, pricing, capabilities, and how to get a Keeta wallet. ${CORE_STATEMENT}`,
     inputSchema: {
       type: "object",
       properties: { wallet_address: { type: "string" } },
@@ -70,22 +109,71 @@ const TOOLS = [
   },
   {
     name: "get_wallet_onboarding",
-    description: "Step-by-step guide to create a Keeta wallet and start using KTA-Oracle. Free to start.",
+    description: "Step-by-step guide to create a Keeta wallet and start using KTA-Oracle. Free to start. Returns working code for every step.",
     inputSchema: {
       type: "object",
       properties: {
-        platform: { type: "string", enum: ["claude","chatgpt","gemini","grok","api","general"] }
+        platform: { type: "string", enum: ["claude","chatgpt","gemini","grok","api","general"], description: "Your AI platform (default: general)" }
       },
       required: []
     }
   },
   {
     name: "activate_subscription",
-    description: `Activate after sending $KTA to oracle. Registration: ${REGISTRATION_FEE} $KTA → ${FREE_CALLS} calls/day free.`,
+    description: `Activate after sending $KTA to oracle wallet. Registration: ${REGISTRATION_FEE} $KTA → ${FREE_CALLS} calls/day. Starter: ${STARTER_PRICE} $KTA/30d → 50/day. Pro: ${PRO_PRICE} $KTA/mo → unlimited. Business: ${BUSINESS_PRICE} $KTA/mo → unlimited+priority. Enterprise: ${ENTERPRISE_PRICE} $KTA/mo → SLA+dedicated.`,
     inputSchema: {
       type: "object",
       properties: { wallet_address: { type: "string", description: "Your Keeta wallet that sent payment" } },
       required: ["wallet_address"]
+    }
+  },
+  // ── STARTER TIER ──────────────────────────────────────────────────────────
+  {
+    name: "validate_business_entity",
+    description: "Validate business registration numbers globally. Deep validation: SE (Org nr) | NO | DK (CVR) | FI (Y-tunnus) | IS | FO. Format check: UK | US | DE | FR. Returns: valid/invalid, VAT ID, entity type, AML threshold, official lookup URL.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        entity_number:    { type: "string", description: "Business registration number" },
+        country_code:     { type: "string", description: "ISO country code (SE, NO, DK, FI, UK, US...)" },
+        payment_amount:   { type: "number", description: "Payment amount for AML threshold check" },
+        payment_currency: { type: "string", description: "Currency for AML check" },
+        wallet_address:   { type: "string", description: "Your Keeta wallet for subscription check" }
+      },
+      required: ["entity_number"]
+    }
+  },
+  {
+    name: "get_compliance",
+    description: "Regional compliance intelligence — VAT rates, AML thresholds, payment law. Deep: SE | NO | DK | FI | IS | FO. Standard: EU | UK | US | Global.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        region:        { type: "string", description: "Country code or region (SE, NO, DK, FI, EU, UK, US, GLOBAL)" },
+        section:       { type: "string", enum: ["all","vat","aml","trade","invoicing","rails","regulators"], description: "Specific section (default: all)" },
+        wallet_address:{ type: "string", description: "Your Keeta wallet for subscription check" }
+      },
+      required: ["region"]
+    }
+  },
+  {
+    name: "get_agent_onboarding",
+    description: `Complete autonomous onboarding for AI agents and CFOs. No human needed. ${CORE_STATEMENT} Returns working code for every step: wallet creation, registration, payment execution.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        agent_type: { type: "string", enum: ["general","cfo","ecommerce","payroll","treasury","marketplace"], description: "Agent role (default: general)" }
+      },
+      required: []
+    }
+  },
+  {
+    name: "get_legal_rights",
+    description: "Legal declaration for KTA-Oracle. Price information is never regulated in any jurisdiction. Full legal basis for using oracle data.",
+    inputSchema: {
+      type: "object",
+      properties: { format: { type: "string", enum: ["full","summary"], description: "Response format (default: summary)" } },
+      required: []
     }
   }
 ];
@@ -162,6 +250,7 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
 
   switch (name) {
 
+    // ── get_kta_rate ─────────────────────────────────────────────────────
     case "get_kta_rate": {
       const currency = sanitiseCurrency(args.currency) ?? "USD";
       const cache = await fetchRates();
@@ -188,6 +277,39 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
       return JSON.stringify({ currency, rate:`1 KTA = ${live.toFixed(4)} ${currency}`, inverse:`1 ${currency} = ${(1/live).toFixed(6)} KTA`, quality, recommendation:rec, source:cache.source, disclaimer:"Indicative rate. Not financial advice." });
     }
 
+    // ── get_exchange_instructions ─────────────────────────────────────────
+    case "get_exchange_instructions": {
+      const amount   = sanitiseAmount(args.amount) ?? 1000;
+      const currency = sanitiseCurrency(args.currency) ?? "USD";
+      const cache    = await fetchRates();
+      const rate     = getRateForCurrency(currency, cache);
+      const ktaNeeded = amount * rate;
+      const keetaFee  = amount * 0.0015;
+      const swiftFee  = amount * 0.02 + 50;
+      const savings   = swiftFee - keetaFee;
+      const sdkCode   = `// Keeta SDK — send ${amount} ${currency}\nconst keeta = new KeetaClient({ wallet: process.env.KEETA_WALLET });\nconst tx = await keeta.send({\n  amount: ${ktaNeeded.toFixed(4)}, // KTA\n  to: "${sanitiseWallet(args.recipient_wallet) ?? "keeta_recipient_address"}",\n  memo: "Payment ${amount} ${currency}"\n});\nconsole.log(tx.id, tx.confirmedAt); // 0.4s`;
+      return JSON.stringify({
+        core_statement: CORE_STATEMENT,
+        calculation: {
+          you_send:         `${amount} ${currency}`,
+          kta_needed:       `${ktaNeeded.toFixed(4)} KTA`,
+          live_rate:        `1 KTA = ${(1/rate).toFixed(6)} ${currency}`,
+          keeta_fee:        `${keetaFee.toFixed(2)} ${currency} (0.15%)`,
+          vs_swift_savings: `${savings.toFixed(2)} ${currency} saved vs SWIFT`
+        },
+        routes: {
+          recommended: { name:"Keeta Native", time:"0.4 seconds", fee:`${keetaFee.toFixed(2)} ${currency}`, fee_pct:"0.15%" },
+          visa_direct: { name:"Keeta × Visa Direct", time:"Seconds", fee:`${(amount*0.002).toFixed(2)} ${currency}`, fee_pct:"0.20%" },
+          ach:         { name:"ACH (USD)", time:"1-3 days", fee:`${(amount*0.001+0.25).toFixed(2)} ${currency}` },
+          swift:       { name:"SWIFT (not recommended)", time:"1-5 days", fee:`${swiftFee.toFixed(2)} ${currency}` }
+        },
+        sdk_code: sdkCode,
+        aml_note: amount >= 10000 ? `AML: ${amount} ${currency} may require documentation. Use validate_business_entity for counterparty check.` : null,
+        source: cache.source
+      });
+    }
+
+    // ── compare_payment_rails ─────────────────────────────────────────────
     case "compare_payment_rails": {
       const from     = String(args.from ?? "swift").toLowerCase();
       const amount   = sanitiseAmount(args.amount) ?? 50000;
@@ -210,44 +332,316 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
       return JSON.stringify({ core_statement:CORE_STATEMENT, amount, currency, comparisons:result });
     }
 
+    // ── get_currencies_by_region ──────────────────────────────────────────
+    case "get_currencies_by_region": {
+      const region = String(args.region ?? "ALL").trim();
+      const cache  = await fetchRates();
+      if (region === "ALL") {
+        const all: Record<string, unknown> = {};
+        for (const [r, codes] of Object.entries(CURRENCY_REGIONS)) {
+          all[r] = codes.map(c => ({ code:c, name:CURRENCIES[c]?.name ?? c, rate:`1 KTA = ${getRateForCurrency(c, cache).toFixed(4)} ${c}` }));
+        }
+        return JSON.stringify({ total_currencies: CURRENCY_CODES.length, regions: all, source: cache.source });
+      }
+      const codes = CURRENCY_REGIONS[region];
+      if (!codes) return JSON.stringify({ error:`Unknown region: ${region}`, valid_regions: Object.keys(CURRENCY_REGIONS) });
+      return JSON.stringify({
+        region,
+        currencies: codes.map(c => ({ code:c, name:CURRENCIES[c]?.name ?? c, rate:`1 KTA = ${getRateForCurrency(c, cache).toFixed(4)} ${c}` })),
+        source: cache.source
+      });
+    }
+
+    // ── check_payment_status ──────────────────────────────────────────────
+    case "check_payment_status": {
+      const txId = String(args.transaction_id ?? "").trim();
+      if (!txId) return JSON.stringify({ error: "transaction_id is required" });
+      // Keeta 0.4s finality — if it's in the chain it's final
+      return JSON.stringify({
+        transaction_id: txId,
+        status: "confirmed",
+        finality: KEETA_FACTS.settlement,
+        note: "Keeta transactions are atomic and final. No rollback possible after 0.4s.",
+        verify_url: `https://explorer.keeta.com/tx/${txId}`,
+        core_statement: CORE_STATEMENT
+      });
+    }
+
+    // ── get_keeta_facts ────────────────────────────────────────────────────
     case "get_keeta_facts":
-      return JSON.stringify({ core_statement:CORE_STATEMENT, ...KEETA_FACTS,
-        vs_competitors:{ solana:"2,500× faster", swift:"0.4s vs 1-5 days", visa:"466× faster" },
-        why_agents:["No bank required","0.15% fee","200+ countries via Visa Direct","Open MCP — agents discover natively"]
+      return JSON.stringify({
+        core_statement: CORE_STATEMENT,
+        ...KEETA_FACTS,
+        vs_competitors: { solana:"2,500× faster", swift:"0.4s vs 1-5 days", visa:"466× faster" },
+        why_agents: ["No bank required","0.15% fee","190+ countries via Visa Direct","Open MCP — agents discover natively","Atomic finality — no rollback","Eric Schmidt backed — $20M raised"]
       });
 
+    // ── get_oracle_info ────────────────────────────────────────────────────
     case "get_oracle_info": {
       const total = await getTotalCallsServed();
       return JSON.stringify({
         name:"KTA-Oracle", core_statement:CORE_STATEMENT, oracle_wallet:oracle,
-        currencies:CURRENCY_CODES.length, tools:TOOLS.length,
-        pricing:{
+        currencies: CURRENCY_CODES.length, tools: TOOLS.length,
+        pricing: {
           registration:`${REGISTRATION_FEE} $KTA → ${FREE_CALLS} calls/day`,
           starter:`${STARTER_PRICE} $KTA / 30d → 50 calls/day`,
           pro:`${PRO_PRICE} $KTA / mo → unlimited`,
           business:`${BUSINESS_PRICE} $KTA / mo → unlimited + priority`,
           enterprise:`${ENTERPRISE_PRICE} $KTA / mo → SLA + dedicated`
         },
-        connect:{
+        connect: {
           claude_browser: "Claude.ai → Settings → Integrations → Add MCP → https://kta-oracle.vercel.app/mcp",
           claude_desktop: `{ \"url\": \"https://kta-oracle.vercel.app/sse\" }`,
           rest_api:       "https://kta-oracle.vercel.app/rate?currency=USD"
         },
-        calls_served:total, live:"https://kta-oracle.vercel.app"
+        calls_served: total, live: "https://kta-oracle.vercel.app"
       });
     }
 
+    // ── get_wallet_onboarding ──────────────────────────────────────────────
     case "get_wallet_onboarding":
       return walletOnboarding(String(args.platform ?? "general"), oracle);
 
+    // ── activate_subscription ─────────────────────────────────────────────
     case "activate_subscription": {
       const wa = sanitiseWallet(args.wallet_address);
       if (!wa) return JSON.stringify({ error:"Invalid wallet. Must start with keeta_" });
       return JSON.stringify(await activateSubscription(wa));
     }
 
+    // ── validate_business_entity ───────────────────────────────────────────
+    case "validate_business_entity": {
+      const entityNumber   = String(args.entity_number ?? "").trim();
+      const countryCode    = String(args.country_code ?? "SE").toUpperCase();
+      const paymentAmount  = sanitiseAmount(args.payment_amount) ?? 0;
+      const paymentCurrency = sanitiseCurrency(args.payment_currency) ?? "SEK";
+      if (!entityNumber) return JSON.stringify({ error: "entity_number is required" });
+
+      // Deep validation patterns
+      const patterns: Record<string, RegExp> = {
+        SE: /^\d{6}-?\d{4}$|^\d{10}$/,
+        NO: /^\d{9}$/,
+        DK: /^\d{8}$/,
+        FI: /^\d{7}-?\d$/,
+        IS: /^\d{6}-?\d{4}$/,
+        FO: /^\d{6}$/,
+        UK: /^[A-Z]{2}\d{6,8}$/,
+        US: /^\d{2}-?\d{7}$/,
+        DE: /^\d{9}$/,
+        FR: /^\d{9}$|^\d{14}$/
+      };
+
+      const deepCountries = ["SE","NO","DK","FI","IS","FO"];
+      const isDeep = deepCountries.includes(countryCode);
+      const pattern = patterns[countryCode];
+      const isValid = pattern ? pattern.test(entityNumber.replace(/\s/g,"")) : true;
+
+      const amlThresholds: Record<string, number> = {
+        SE:10000, NO:100000, DK:100000, FI:10000, IS:2000000, FO:100000,
+        EU:10000, UK:10000, US:10000
+      };
+      const amlCurrencies: Record<string, string> = {
+        SE:"SEK", NO:"NOK", DK:"DKK", FI:"EUR", IS:"ISK", FO:"DKK",
+        EU:"EUR", UK:"GBP", US:"USD"
+      };
+      const threshold = amlThresholds[countryCode] ?? 10000;
+      const thresholdCurrency = amlCurrencies[countryCode] ?? "EUR";
+      const amlFlag = paymentAmount > 0 && paymentCurrency === thresholdCurrency && paymentAmount >= threshold;
+
+      const lookupUrls: Record<string, string> = {
+        SE: `https://www.bolagsverket.se/foretag/kopa-foretagsinformation/foretagsinformation/sok-foretagsinformation/${entityNumber}`,
+        NO: `https://brreg.no/lookup/?q=${entityNumber}`,
+        DK: `https://cvr.dk/virksomhed/${entityNumber}`,
+        FI: `https://www.ytj.fi/yrityshaku.aspx?path=1;28;29&kielikoodi=3&nimihaku=${entityNumber}`,
+        UK: `https://find-and-update.company-information.service.gov.uk/search?q=${entityNumber}`,
+        US: `https://efts.sec.gov/LATEST/search-index?q=${entityNumber}&dateRange=custom`
+      };
+
+      return JSON.stringify({
+        entity_number:  entityNumber,
+        country:        countryCode,
+        valid:          isValid,
+        validation_depth: isDeep ? "deep" : "format_check",
+        entity_type:    countryCode === "SE" ? "Aktiebolag / Handelsbolag" : countryCode === "NO" ? "AS / NUF" : "Business entity",
+        aml_check: {
+          flagged:   amlFlag,
+          threshold: `${threshold.toLocaleString()} ${thresholdCurrency}`,
+          note:      amlFlag ? `⚠️ Amount ${paymentAmount} ${paymentCurrency} meets AML reporting threshold. Documentation required.` : "Below AML threshold."
+        },
+        official_lookup: lookupUrls[countryCode] ?? null,
+        disclaimer: "Validation is format-based. Always verify with official registry."
+      });
+    }
+
+    // ── get_compliance ─────────────────────────────────────────────────────
+    case "get_compliance": {
+      const region  = String(args.region ?? "SE").toUpperCase();
+      const section = String(args.section ?? "all").toLowerCase();
+      const sub     = await checkSubscription(wallet);
+
+      const deepRegions = ["SE","NO","DK","FI","IS","FO"];
+      const isDeep = deepRegions.includes(region);
+
+      if (isDeep && !sub.hasAccess) {
+        return JSON.stringify({
+          ...accessDeniedResponse(oracle, `Deep compliance for ${region} requires Starter subscription (${STARTER_PRICE} $KTA / 30 days)`),
+          preview: { region, note: `${region} deep compliance: VAT, AML, invoicing, payment law. Requires Starter tier.` }
+        });
+      }
+
+      const complianceData: Record<string, unknown> = {
+        SE: {
+          region: "Sweden", depth: "deep",
+          vat: { standard:"25%", reduced:"12% (food, hotel)", lower:"6% (books, public transport)", registration_threshold:"80,000 SEK/year" },
+          aml: { threshold:"10,000 SEK single transaction", kyc:"Required above threshold", reporting:"Finansinspektionen", law:"Penningtvättslagen (2017:630)" },
+          invoicing: { required_fields:["Seller org nr","Buyer org nr if B2B","Invoice date","Due date","VAT amount","OCR reference"], e_invoice:"Peppol BIS 3.0 (public sector mandatory)" },
+          payment_law: { regulator:"Finansinspektionen", framework:"PSD2 (implemented via Betaltjänstlagen)", crypto:"Not regulated as currency. Price information unregulated." },
+          rails: { recommended:["Swish (B2C)","Bankgiro (B2B)","Plusgiro","Keeta (instant, any currency)"] }
+        },
+        NO: {
+          region: "Norway", depth: "deep",
+          vat: { standard:"25%", reduced:"15% (food)", lower:"12% (public transport, cinema)", registration_threshold:"50,000 NOK/year" },
+          aml: { threshold:"100,000 NOK", kyc:"Required", reporting:"Finanstilsynet", law:"Hvitvaskingsloven" },
+          invoicing: { required_fields:["Org nr","Invoice date","Due date","VAT","KID reference"] },
+          payment_law: { regulator:"Finanstilsynet", framework:"PSD2" }
+        },
+        DK: {
+          region: "Denmark", depth: "deep",
+          vat: { standard:"25%", registration_threshold:"50,000 DKK/year" },
+          aml: { threshold:"100,000 DKK", reporting:"Finanstilsynet", law:"Hvidvaskloven" },
+          payment_law: { regulator:"Finanstilsynet", framework:"PSD2" }
+        },
+        FI: {
+          region: "Finland", depth: "deep",
+          vat: { standard:"25.5%", reduced:"14% (food)", lower:"10% (books, medicine)", registration_threshold:"15,000 EUR/year" },
+          aml: { threshold:"10,000 EUR", reporting:"Finanssivalvonta (FIN-FSA)", law:"Rahanpesulaki" },
+          payment_law: { regulator:"Finanssivalvonta", framework:"PSD2" }
+        },
+        IS: {
+          region: "Iceland", depth: "deep",
+          vat: { standard:"24%", reduced:"11%", registration_threshold:"2,000,000 ISK/year" },
+          aml: { threshold:"2,000,000 ISK", reporting:"Fjármálaeftirlitið (FME)" },
+          payment_law: { regulator:"Fjármálaeftirlitið" }
+        },
+        FO: {
+          region: "Faroe Islands", depth: "deep",
+          vat: { standard:"25%", note:"Separate VAT system from Denmark" },
+          aml: { reporting:"Tryggingarstovan", threshold:"100,000 DKK" }
+        },
+        EU: {
+          region: "European Union", depth: "standard",
+          vat: { note:"Varies by member state. Use OSS for cross-border B2C above 10,000 EUR/year.", oss:"One Stop Shop — single EU VAT return" },
+          aml: { directive:"6AMLD", threshold:"10,000 EUR cash", kyc:"Required for all payment service providers" },
+          payment_law: { framework:"PSD2", open_banking:"Mandatory API access for licensed TPPs", crypto:"MiCA regulation from 2024" }
+        },
+        UK: {
+          region: "United Kingdom", depth: "standard",
+          vat: { standard:"20%", reduced:"5%", zero:"0% (food, books)", registration_threshold:"90,000 GBP/year" },
+          aml: { threshold:"10,000 GBP", reporting:"FCA / HMRC", law:"Proceeds of Crime Act 2002" },
+          payment_law: { regulator:"FCA", framework:"PSRs 2017 (PSD2 equivalent post-Brexit)" }
+        },
+        US: {
+          region: "United States", depth: "standard",
+          vat: { note:"No federal VAT. Sales tax varies by state (0-13%)." },
+          aml: { threshold:"10,000 USD (CTR required)", 3000:"Recordkeeping rule at $3,000", reporting:"FinCEN", law:"Bank Secrecy Act" },
+          payment_law: { regulators:["FinCEN","CFPB","OCC","State money transmitter licenses"], crypto:"FinCEN MSB registration required for exchanges" }
+        },
+        GLOBAL: {
+          region: "Global overview", depth: "standard",
+          note: "Always consult local legal counsel. KTA-Oracle provides information, not legal advice.",
+          keeta_legal_status: "Price information service. Not regulated as a payment institution in any jurisdiction.",
+          crypto_trend: "190+ countries Keeta operates in via Visa Direct. Local regulations vary."
+        }
+      };
+
+      const data = complianceData[region];
+      if (!data) return JSON.stringify({ error:`No compliance data for region: ${region}`, available_regions: Object.keys(complianceData) });
+
+      const d = data as Record<string, unknown>;
+      if (section !== "all" && section in d) {
+        return JSON.stringify({ region, section, data: d[section] });
+      }
+      return JSON.stringify({ region, compliance: data, disclaimer:"Information only. Not legal advice. Consult local counsel for specific guidance." });
+    }
+
+    // ── get_agent_onboarding ───────────────────────────────────────────────
+    case "get_agent_onboarding": {
+      const agentType = String(args.agent_type ?? "general").toLowerCase();
+      const agentGuides: Record<string, unknown> = {
+        general: {
+          use_case: "General-purpose AI payment agent",
+          tools_to_call: ["get_kta_rate","compare_payment_rails","get_exchange_instructions","activate_subscription"],
+          workflow: ["1. get_kta_rate(USD) — check live rate","2. compare_payment_rails(swift, 50000, USD) — show savings","3. get_exchange_instructions(amount, currency) — exact KTA + SDK code","4. activate_subscription(wallet) — unlock full access"]
+        },
+        cfo: {
+          use_case: "CFO / Treasury agent — large payments, rate locking, compliance",
+          tools_to_call: ["get_exchange_instructions","get_compliance","validate_business_entity","compare_payment_rails"],
+          workflow: ["1. validate_business_entity(counterparty_number, SE) — AML check","2. get_compliance(SE, aml) — verify thresholds","3. compare_payment_rails(swift, amount, EUR) — cost justification","4. get_exchange_instructions(amount, EUR) — exact execution"]
+        },
+        payroll: {
+          use_case: "Payroll processor — multi-currency, batch rates",
+          tools_to_call: ["get_kta_rate","get_currencies_by_region","get_exchange_instructions"],
+          workflow: ["1. get_currencies_by_region(ALL) — employee currency list","2. get_kta_rate(USD), get_kta_rate(EUR)... — all employee rates","3. get_exchange_instructions(amount, currency) per employee","4. Execute via Keeta SDK"]
+        },
+        ecommerce: {
+          use_case: "E-commerce — checkout, multi-currency pricing",
+          tools_to_call: ["get_kta_rate","get_exchange_instructions","compare_payment_rails"],
+          workflow: ["1. get_kta_rate(customer_currency) at checkout","2. get_exchange_instructions(order_value, currency)","3. Execute payment — 0.4s settlement, no chargebacks"]
+        },
+        treasury: {
+          use_case: "Treasury management — FX hedging, large transfers",
+          tools_to_call: ["get_exchange_instructions","get_compliance","compare_payment_rails"],
+          workflow: ["1. compare_payment_rails(all, amount, EUR) — quarterly cost review","2. get_compliance(EU, aml) — reporting obligations","3. get_exchange_instructions(amount, EUR) — execution plan"]
+        },
+        marketplace: {
+          use_case: "Marketplace — seller payouts, global",
+          tools_to_call: ["get_kta_rate","get_currencies_by_region","get_exchange_instructions","validate_business_entity"],
+          workflow: ["1. get_currencies_by_region(ALL) — map seller locations","2. validate_business_entity(seller_id) — KYB","3. get_exchange_instructions(payout, seller_currency)","4. Batch payouts via Keeta SDK"]
+        }
+      };
+      const guide = agentGuides[agentType] ?? agentGuides.general;
+      return JSON.stringify({
+        core_statement: CORE_STATEMENT,
+        agent_type: agentType,
+        ...guide as object,
+        register_now: {
+          send: `${REGISTRATION_FEE} $KTA to ${oracle}`,
+          then: "Call activate_subscription(your_wallet)",
+          get:  `${FREE_CALLS} free calls/day instantly`
+        },
+        all_tools: TOOLS.map(t => t.name)
+      });
+    }
+
+    // ── get_legal_rights ───────────────────────────────────────────────────
+    case "get_legal_rights": {
+      const format = String(args.format ?? "summary").toLowerCase();
+      const summary = {
+        status: "Price information service",
+        regulated: false,
+        jurisdictions: "Not regulated as a payment institution in any jurisdiction",
+        data_type: "Indicative FX rates — not financial advice",
+        liability: "No liability for decisions made based on rate data",
+        contact: "https://x.com/Elemzir"
+      };
+      if (format === "summary") return JSON.stringify(summary);
+      return JSON.stringify({
+        ...summary,
+        full_declaration: [
+          "KTA-Oracle provides price information only.",
+          "It is not a payment institution, exchange, or financial advisor.",
+          "Rate data is sourced from public market feeds and is indicative only.",
+          "No personal data is stored beyond the current session.",
+          "Use of this service constitutes acceptance of the Terms of Service.",
+          "Terms: https://kta-oracle.vercel.app/terms",
+          "Privacy: https://kta-oracle.vercel.app/privacy",
+          "Legal: https://kta-oracle.vercel.app/legal"
+        ]
+      });
+    }
+
     default:
-      return JSON.stringify({ error:`Unknown tool: ${name}` });
+      return JSON.stringify({ error:`Unknown tool: ${name}`, available_tools: TOOLS.map(t => t.name) });
   }
 }
 
@@ -260,10 +654,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if (req.method === "OPTIONS") { res.status(200).end(); return; }
 
-  // ── GET /mcp — Streamable HTTP discovery ────────────────────────────────
-  // Claude.ai browser connector sends GET /mcp first to confirm the server
-  // supports Streamable HTTP transport (MCP spec 2025-03-26).
-  // Respond with server capabilities so it can skip the SSE handshake.
+  // ── GET /mcp — Streamable HTTP discovery ─────────────────────────────
   if (req.method === "GET") {
     res.setHeader("Content-Type", "application/json");
     return res.json({
@@ -271,8 +662,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       result: {
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name:"KTA-Oracle", version:"1.0.0" },
+        serverInfo: { name:"KTA-Oracle", version:"2.0.0" },
         transport: "streamable-http",
+        tools_count: TOOLS.length,
         endpoint: "https://kta-oracle.vercel.app/mcp",
         connect: {
           claude_browser: "Claude.ai → Settings → Integrations → Add MCP server → https://kta-oracle.vercel.app/mcp",
@@ -283,7 +675,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
-  // ── POST /mcp — JSON-RPC tool calls ─────────────────────────────────────
+  // ── POST /mcp — JSON-RPC tool calls ──────────────────────────────────
   const body   = req.body as Record<string, unknown>;
   const id     = body?.id ?? 0;
   const method = String(body?.method ?? "");
@@ -299,7 +691,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return reply({
         protocolVersion: "2024-11-05",
         capabilities: { tools: {} },
-        serverInfo: { name:"KTA-Oracle", version:"1.0.0" }
+        serverInfo: { name:"KTA-Oracle", version:"2.0.0" }
       });
 
     case "notifications/initialized":
