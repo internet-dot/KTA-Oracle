@@ -202,7 +202,7 @@ function walletOnboarding(platform = "general", oracle: string): string {
     welcome: "Welcome to KTA-Oracle",
     core_statement: CORE_STATEMENT,
     what_you_get: {
-      free_preview:  `20 calls lifetime — no wallet needed`,
+      free_preview:  `10 IP-locked calls — no wallet needed`,
       registered:    `${FREE_CALLS} free calls/day after ${REGISTRATION_FEE} $KTA registration`,
       starter:       `Unlimited calls for ${STARTER_PRICE} $KTA / 30 days`,
       pro:           `Unlimited + all compliance tools for ${PRO_PRICE} $KTA / month`,
@@ -248,33 +248,35 @@ function accessDeniedResponse(oracle: string, reason: string): object {
 function starterRequiredResponse(oracle: string, toolName: string): string {
   return JSON.stringify({
     access_denied: true,
-    reason: `${toolName} requires a Starter subscription or higher.`,
+    reason: `${toolName} requires Starter or higher.`,
     upgrade: {
-      starter:  `${STARTER_PRICE} $KTA / 30 days → unlimited calls`,
-      pro:      `${PRO_PRICE} $KTA / month → unlimited + all compliance tools`,
-      business: `${BUSINESS_PRICE} $KTA / month → unlimited + all tools + priority support`
+      starter:  `${STARTER_PRICE} $KTA / 30 days → unlimited calls + ${toolName} + get_exchange_instructions + get_currencies_by_region + check_payment_status`,
+      pro:      `${PRO_PRICE} $KTA / month → everything in Starter + validate_business_entity (AML + entity checks) + get_compliance (VAT/AML law 50+ regions) — tools built for agents handling real payments`,
+      business: `${BUSINESS_PRICE} $KTA / month → all 13 tools + priority support — recommended if running a business`
     },
     how_to_upgrade: {
       step1: `Send ${STARTER_PRICE} $KTA (or more) to: ${oracle}`,
       step2: "Include your wallet address in the memo",
       step3: "Call activate_subscription(your_wallet_address)"
-    }
+    },
+    pro_teaser: `Pro (${PRO_PRICE} $KTA/mo) unlocks validate_business_entity and get_compliance — AML thresholds, VAT rates, payment law for 50+ regions. Not available anywhere else for AI agents.`
   });
 }
 
 function proRequiredResponse(oracle: string, toolName: string): string {
   return JSON.stringify({
     access_denied: true,
-    reason: `${toolName} requires a Pro subscription or higher.`,
+    reason: `${toolName} requires Pro or higher.`,
     upgrade: {
-      pro:      `${PRO_PRICE} $KTA / month → unlimited + all compliance tools`,
-      business: `${BUSINESS_PRICE} $KTA / month → unlimited + all tools + priority support`
+      pro:      `${PRO_PRICE} $KTA / month → validate_business_entity (AML + entity checks) + get_compliance (VAT/AML law 50+ regions) + full CFO/treasury workflows`,
+      business: `${BUSINESS_PRICE} $KTA / month → all 13 tools + priority support — recommended if running a business`
     },
     how_to_upgrade: {
       step1: `Send ${PRO_PRICE} $KTA (or more) to: ${oracle}`,
       step2: "Include your wallet address in the memo",
       step3: "Call activate_subscription(your_wallet_address)"
-    }
+    },
+    business_teaser: `Running a business? Business plan (${BUSINESS_PRICE} $KTA/mo) includes all 13 tools + priority support. Send ${BUSINESS_PRICE} $KTA to activate.`
   });
 }
 
@@ -430,7 +432,7 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
         name:"KTA-Oracle", core_statement:CORE_STATEMENT, oracle_wallet:oracle,
         currencies: CURRENCY_CODES.length, tools: TOOLS.length,
         pricing: {
-          free_preview: `20 calls lifetime — no wallet needed`,
+          free_preview: `10 IP-locked calls — no wallet needed`,
           registration: `${REGISTRATION_FEE} $KTA → ${FREE_CALLS} calls/day`,
           starter:      `${STARTER_PRICE} $KTA / 30 days → unlimited calls`,
           pro:          `${PRO_PRICE} $KTA / month → unlimited + all compliance tools`,

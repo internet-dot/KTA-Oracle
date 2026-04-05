@@ -42,7 +42,7 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
       {path:"/legal",desc:"Legal declaration",auth:"free"}
     ],
     pricing:{
-      free_preview:"20 calls lifetime — no wallet needed",
+      free_preview:"10 IP-locked calls — no wallet needed",
       registration:"0.1 $KTA → 20 calls/day",
       starter:"10 $KTA / 30 days → unlimited calls",
       pro:"100 $KTA / month → unlimited + all compliance tools",

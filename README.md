@@ -225,7 +225,7 @@ CONNECTABLE VIA ANCHOR:
 
 | Tier | Price | Calls/day | Features |
 |------|-------|-----------|----------|
-| Free preview | Free | 20 lifetime | Try before registering — no wallet needed |
+| Free preview | Free | 10 IP-locked | Try before registering — no wallet needed |
 | Registration | 0.1 $KTA one-time | 15/day | 7 core tools |
 | Starter | 10 $KTA / 30 days | Unlimited | + calculator + currencies + payment status |
 | Pro | 100 $KTA / month | Unlimited | + compliance + entity validation + agent onboarding |
