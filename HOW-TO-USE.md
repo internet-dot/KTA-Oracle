@@ -404,7 +404,7 @@ Full guide: https://kta-oracle.vercel.app/onboard
 |------|------|----------|
 | Starter | 10 $KTA | Unlimited calls + calculator + currencies + payment status (30 days) |
 | Pro | 100 $KTA | Unlimited calls + all compliance tools (monthly) |
-| Business | 300 $KTA | All 13 tools + priority support (monthly) |
+| Business | 300 $KTA | All 16 tools + priority support (monthly) |
 
 Send to the oracle wallet with your wallet address in the memo, then call `activate_subscription(your_wallet_address)`.
 
