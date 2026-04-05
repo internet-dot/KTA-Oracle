@@ -200,6 +200,83 @@ const RATE_SOURCES = [
   }
 ];
 
+// ── REASONING ENGINE ─────────────────────────────────────────────────────────
+// Rule-based reasoning — explains the oracle's conclusions in plain language.
+// Called by both api/mcp.ts and src/index.ts so agents always get context.
+
+export function buildRateReasoning(
+  quality: number, currency: string, change24h?: number | null
+): string {
+  const level  = quality >= 9 ? "EXCELLENT" : quality >= 7 ? "GOOD" : quality >= 5 ? "FAIR" : "POOR";
+  const action = quality >= 7 ? "Convert now — conditions are favorable."
+               : quality >= 5 ? "Acceptable for routine amounts. Monitor for a better window."
+               :                "Consider waiting — data quality below optimal threshold.";
+  const trend  = change24h != null
+    ? change24h >  3 ? ` KTA gaining strongly (+${change24h.toFixed(1)}% 24h) — act before further appreciation.`
+    : change24h >  0 ? ` KTA slightly up (+${change24h.toFixed(1)}% 24h) — neutral-to-favorable.`
+    : change24h > -3 ? ` KTA slightly down (${change24h.toFixed(1)}% 24h) — stable, no concern.`
+    :                  ` KTA declining (${change24h.toFixed(1)}% 24h) — favorable entry if buying KTA for payments.`
+    : "";
+  const liq = ["USD","EUR","GBP","JPY","CHF"].includes(currency.toUpperCase())
+    ? " High-liquidity pair — tight spread expected." : "";
+  return `Rate quality ${level} (${quality}/10).${trend}${liq} ${action}`;
+}
+
+export function buildMarketReasoning(
+  change24h: number | null, change7d: number | null,
+  volumeUsd: number | null, marketCapUsd: number | null
+): string {
+  if (change24h === null) {
+    return "Live market data unavailable — price sourced from rate cache. Use get_kta_rate for exchange rate decisions.";
+  }
+  const trend = change24h >  5 ? "Strong bullish momentum"
+              : change24h >  1 ? "Moderate upward trend"
+              : change24h > -1 ? "Stable — low volatility"
+              : change24h > -5 ? "Mild correction"
+              :                  "Significant decline";
+  const advice = change24h >  3 ? "Treasury: consider executing conversions now before further appreciation. Stage large positions across multiple transactions."
+               : change24h >  0 ? "Neutral-to-favorable window for conversions."
+               : change24h > -3 ? "Stable window — predictable for treasury planning and payroll cycles."
+               :                  "Buying KTA for payments: favorable entry. Holding KTA: consider waiting for recovery.";
+  const w7 = change7d !== null ? ` 7-day trend: ${change7d > 0 ? "+" : ""}${change7d.toFixed(1)}%.` : "";
+  const vol = volumeUsd !== null && marketCapUsd !== null && marketCapUsd > 0
+    ? ` Volume/cap ratio: ${((volumeUsd / marketCapUsd) * 100).toFixed(1)}% — ${volumeUsd / marketCapUsd > 0.1 ? "high liquidity, tight spreads likely." : "normal liquidity."}`
+    : "";
+  return `${trend} (${change24h >= 0 ? "+" : ""}${change24h.toFixed(1)}% 24h).${w7}${vol} ${advice}`;
+}
+
+export function buildExchangeReasoning(
+  amount: number, currency: string, keetaFee: number, swiftFee: number
+): string {
+  const savings    = swiftFee - keetaFee;
+  const savingsPct = swiftFee > 0 ? ((savings / swiftFee) * 100).toFixed(0) : "0";
+  const aml  = amount >= 10000 ? ` AML note: ${amount.toLocaleString()} ${currency} meets reporting threshold — document this transaction.` : "";
+  const time = "Keeta settles in 0.4s. SWIFT equivalent takes 1-5 business days with full FX exposure throughout the settlement window.";
+  return `Keeta fee: ${keetaFee.toFixed(2)} ${currency} (0.15%). SWIFT equivalent: ${swiftFee.toFixed(2)} ${currency}. You save ${savings.toFixed(2)} ${currency} — ${savingsPct}% less.${aml} ${time}`;
+}
+
+export function buildRailsReasoning(
+  currency: string, keetaFee: number, legacyFee: number, railName: string
+): string {
+  const savings = legacyFee - keetaFee;
+  const pct     = legacyFee > 0 ? ((savings / legacyFee) * 100).toFixed(0) : "0";
+  const fxRisk  = /swift|wire|bank/i.test(railName)
+    ? ` ${railName} exposes you to 1-5 days of FX movement risk during settlement — that spread can cost more than the fee itself.`
+    : "";
+  return `Keeta saves ${savings.toFixed(2)} ${currency} vs ${railName} (${pct}% cheaper).${fxRisk} Keeta settles in 0.4s with atomic finality — zero counterparty risk window.`;
+}
+
+export function buildComplianceReasoning(
+  region: string, vatRate?: string, amlThreshold?: number | string, currency?: string
+): string {
+  const vat = vatRate ? `VAT: ${vatRate}.` : "";
+  const aml = amlThreshold
+    ? ` AML threshold: ${typeof amlThreshold === "number" ? amlThreshold.toLocaleString() : amlThreshold}${currency ? " " + currency : ""}. Document all transactions at or above this level — failure to report is a criminal offence in most jurisdictions.`
+    : "";
+  const keeta = " Keeta has built-in KYC/AML compliance via X.509 certificates on-chain — compliant by design, no separate KYC vendor needed.";
+  return `${region} compliance loaded. ${vat}${aml}${keeta}`;
+}
+
 // ── MARKET DATA ─────────────────────────────────────────────────────────────
 
 export interface MarketData {

@@ -24,7 +24,9 @@ import {
   fetchRates, getRateForCurrency, getOracleWalletAddress,
   sanitiseWallet, sanitiseCurrency, sanitiseAmount, detectInjection,
   checkSubscription, activateSubscription,
-  getTotalCallsServed, fetchMarketData
+  getTotalCallsServed, fetchMarketData,
+  buildRateReasoning, buildMarketReasoning,
+  buildExchangeReasoning, buildRailsReasoning, buildComplianceReasoning
 } from "../src/data/keeta-client.js";
 import { CURRENCIES, CURRENCY_CODES, CURRENCY_REGIONS } from "../src/data/currencies.js";
 
@@ -288,7 +290,7 @@ function starterRequiredResponse(oracle: string, toolName: string): string {
     upgrade: {
       starter:  `${STARTER_PRICE} $KTA / 30 days → unlimited calls + ${toolName} + get_exchange_instructions + get_currencies_by_region + check_payment_status`,
       pro:      `${PRO_PRICE} $KTA / month → everything in Starter + validate_business_entity (AML + entity checks) + get_compliance (VAT/AML law 50+ regions) — tools built for agents handling real payments`,
-      business: `${BUSINESS_PRICE} $KTA / month → all 13 tools + priority support — recommended if running a business`
+      business: `${BUSINESS_PRICE} $KTA / month → all 16 tools + priority support — recommended if running a business`
     },
     how_to_upgrade: {
       step1: `Send ${STARTER_PRICE} $KTA (or more) to: ${oracle}`,
@@ -305,14 +307,14 @@ function proRequiredResponse(oracle: string, toolName: string): string {
     reason: `${toolName} requires Pro or higher.`,
     upgrade: {
       pro:      `${PRO_PRICE} $KTA / month → validate_business_entity (AML + entity checks) + get_compliance (VAT/AML law 50+ regions) + full CFO/treasury workflows`,
-      business: `${BUSINESS_PRICE} $KTA / month → all 13 tools + priority support — recommended if running a business`
+      business: `${BUSINESS_PRICE} $KTA / month → all 16 tools + priority support — recommended if running a business`
     },
     how_to_upgrade: {
       step1: `Send ${PRO_PRICE} $KTA (or more) to: ${oracle}`,
       step2: "Include your wallet address in the memo",
       step3: "Call activate_subscription(your_wallet_address)"
     },
-    business_teaser: `Running a business? Business plan (${BUSINESS_PRICE} $KTA/mo) includes all 13 tools + priority support. Send ${BUSINESS_PRICE} $KTA to activate.`
+    business_teaser: `Running a business? Business plan (${BUSINESS_PRICE} $KTA/mo) includes all 16 tools + priority support. Send ${BUSINESS_PRICE} $KTA to activate.`
   });
 }
 
@@ -352,9 +354,17 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
       const live = getRateForCurrency(currency, cache);
       const meta = CURRENCIES[currency];
       const diff = meta ? (live - meta.defaultFallback) / meta.defaultFallback : 0;
-      const quality = diff <= -0.05 ? "EXCELLENT" : diff <= -0.02 ? "GOOD" : diff <= 0.02 ? "NEUTRAL" : diff <= 0.05 ? "HIGH" : "OVERPRICED";
-      const rec = diff <= -0.02 ? "Convert now — favorable rate" : "Neutral — convert if needed";
-      return JSON.stringify({ currency, rate:`1 KTA = ${live.toFixed(4)} ${currency}`, inverse:`1 ${currency} = ${(1/live).toFixed(6)} KTA`, quality, recommendation:rec, source:cache.source, disclaimer:"Indicative rate. Not financial advice." });
+      const qualityScore = diff <= -0.05 ? 10 : diff <= -0.02 ? 8 : diff <= 0.02 ? 6 : diff <= 0.05 ? 4 : 2;
+      const quality = qualityScore >= 9 ? "EXCELLENT" : qualityScore >= 7 ? "GOOD" : qualityScore >= 5 ? "NEUTRAL" : qualityScore >= 3 ? "HIGH" : "OVERPRICED";
+      const rec = qualityScore >= 7 ? "Convert now — favorable rate" : "Neutral — convert if needed";
+      return JSON.stringify({
+        currency, rate:`1 KTA = ${live.toFixed(4)} ${currency}`,
+        inverse:`1 ${currency} = ${(1/live).toFixed(6)} KTA`,
+        quality, quality_score: qualityScore, recommendation: rec,
+        reasoning: buildRateReasoning(qualityScore, currency),
+        source: cache.source,
+        disclaimer: "Indicative rate. Not financial advice."
+      });
     }
 
     // ── get_exchange_instructions ─────────────────────────────────────────
@@ -387,6 +397,7 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
         },
         sdk_code: sdkCode,
         aml_note: amount >= 10000 ? `AML: ${amount} ${currency} may require documentation. Use validate_business_entity for counterparty check.` : null,
+        reasoning: buildExchangeReasoning(amount, currency, keetaFee, swiftFee),
         source: cache.source
       });
     }
@@ -406,12 +417,17 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
       const keeta = { name:"Keeta + Visa Direct", time:"0.4 seconds", fee:`${keetaFee.toFixed(2)} ${currency}`, verdict:"✅ Fastest. Cheapest. AI-native." };
       const selected = from === "all" ? rails : (rails[from] ? {[from]:rails[from]} : rails);
       const result: Record<string, unknown> = {};
+      let topLegacyFee = 0; let topRailName = "legacy rail";
       for (const [k, r] of Object.entries(selected)) {
         const rr = r as Record<string,unknown>;
         const oldFee = parseFloat(String(rr.fee).replace(/[^0-9.]/g,""));
+        if (oldFee > topLegacyFee) { topLegacyFee = oldFee; topRailName = String(rr.name ?? k); }
         result[k] = { legacy:rr, keeta, savings:`${(oldFee-keetaFee).toFixed(2)} ${currency} saved` };
       }
-      return JSON.stringify({ core_statement:CORE_STATEMENT, amount, currency, comparisons:result });
+      return JSON.stringify({
+        core_statement: CORE_STATEMENT, amount, currency, comparisons: result,
+        reasoning: buildRailsReasoning(currency, keetaFee, topLegacyFee, topRailName)
+      });
     }
 
     // ── get_currencies_by_region ──────────────────────────────────────────
@@ -649,10 +665,18 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
       if (!data) return JSON.stringify({ error:`No compliance data for region: ${region}`, available_regions: Object.keys(complianceData) });
 
       const d = data as Record<string, unknown>;
+      const vatStr = typeof (d.vat as Record<string,unknown>)?.standard === "string" ? (d.vat as Record<string,unknown>).standard as string : undefined;
+      const amlData = d.aml as Record<string,unknown> | undefined;
+      const amlThreshold = amlData?.threshold as string | undefined;
+
       if (section !== "all" && section in d) {
-        return JSON.stringify({ region, section, data: d[section] });
+        return JSON.stringify({ region, section, data: d[section], reasoning: buildComplianceReasoning(region, vatStr, amlThreshold) });
       }
-      return JSON.stringify({ region, compliance: data, disclaimer:"Information only. Not legal advice. Consult local counsel for specific guidance." });
+      return JSON.stringify({
+        region, compliance: data,
+        reasoning: buildComplianceReasoning(region, vatStr, amlThreshold),
+        disclaimer: "Information only. Not legal advice. Consult local counsel for specific guidance."
+      });
     }
 
     // ── get_agent_onboarding ───────────────────────────────────────────────
@@ -753,6 +777,7 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
         },
         source:      md.source,
         fetched_at:  new Date(md.fetchedAt).toISOString(),
+        reasoning:   buildMarketReasoning(md.price_change_24h_pct, md.price_change_7d_pct, md.volume_24h_usd, md.market_cap_usd),
         tip:         "Pair with get_kta_rate for per-currency conversion rates. Use for treasury/portfolio decisions."
       });
     }

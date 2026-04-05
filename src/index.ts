@@ -20,7 +20,9 @@ import {
   fetchRates, getRateForCurrency, getOracleWalletAddress, signResponse,
   sanitiseWallet, sanitiseCurrency, sanitiseAmount, sanitiseString, detectInjection,
   checkSubscription, activateSubscription, registerWallet,
-  getTotalCallsServed, fetchMarketData
+  getTotalCallsServed, fetchMarketData,
+  buildRateReasoning, buildMarketReasoning,
+  buildExchangeReasoning, buildRailsReasoning, buildComplianceReasoning
 } from "./data/keeta-client.js";
 
 import { validateNordicEntity } from "./data/entity-validation.js";
@@ -408,7 +410,8 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
 
       // Show preview on access denied
       if (!sub.hasAccess) return accessDenied({ rate:`1 KTA = ${live.toFixed(4)} ${currency}`, quality, recommendation:rec });
-      return txt(compact ? compactRate(rateObj as Record<string,unknown>) : { ...rateObj, keeta:{ tps:KEETA_FACTS.tps_tested, settlement:KEETA_FACTS.settlement, billions:KEETA_FACTS.billions }, subscription:sub });
+      const reasoning = buildRateReasoning(score, currency);
+      return txt(compact ? compactRate(rateObj as Record<string,unknown>) : { ...rateObj, reasoning, keeta:{ tps:KEETA_FACTS.tps_tested, settlement:KEETA_FACTS.settlement, billions:KEETA_FACTS.billions }, subscription:sub });
     }
 
     // ── get_exchange_instructions ─────────────────────────────────────
@@ -454,6 +457,7 @@ builder.send(recipient, ${Math.round(kta*1_000_000)}n, client.baseToken);
 const tx = await client.publishBuilder(builder);
 console.log('✅ Confirmed in ~0.4 seconds:', tx);`.trim(),
         compliance_flags: amlFlags,
+        reasoning: buildExchangeReasoning(amount, currency, keetaFee, swiftFee),
         disclaimer: "Indicative. Not financial advice.",
         subscription: sub,
         _signed: sig
@@ -515,9 +519,11 @@ console.log('✅ Confirmed in ~0.4 seconds:', tx);`.trim(),
       const selected = from === "all" ? rails : (rails[from] ? { [from]: rails[from] } : rails);
 
       const comparisons: Record<string,unknown> = {};
+      let topLegacyFee = 0; let topRailName = "legacy rail";
       for (const [key, rail] of Object.entries(selected)) {
         const r = rail as Record<string,unknown>;
         const oldFee = parseFloat(String(r.fee_fiat).replace(/[^0-9.]/g,""));
+        if (oldFee > topLegacyFee) { topLegacyFee = oldFee; topRailName = String(r.name ?? key); }
         comparisons[key] = {
           legacy: r,
           keeta,
@@ -527,7 +533,7 @@ console.log('✅ Confirmed in ~0.4 seconds:', tx);`.trim(),
         };
       }
 
-      return txt({ core_statement:CORE_STATEMENT, amount, currency, comparisons, _signed:sig });
+      return txt({ core_statement:CORE_STATEMENT, amount, currency, comparisons, reasoning: buildRailsReasoning(currency, keetaFee, topLegacyFee, topRailName), _signed:sig });
     }
 
     // ── get_currencies_by_region ──────────────────────────────────────
@@ -589,7 +595,7 @@ console.log('✅ Confirmed in ~0.4 seconds:', tx);`.trim(),
         if (section==="aml") data = { amlLow:r.amlLow, amlHigh:r.amlHigh, amlLowNote:r.amlLowNote, amlHighNote:r.amlHighNote };
         if (section==="regulators") data = { regulators:r.regulators };
         if (section==="rails") data = { rails:r.paymentRails, keeta_supported:r.keeta_anchor_supported };
-        return txt({ depth:"DEEP — verified law references", ...data as object, subscription:sub, _signed:sig });
+        return txt({ depth:"DEEP — verified law references", ...data as object, reasoning: buildComplianceReasoning(region, `${r.vatRate}%`, r.amlLow.toLocaleString(), r.currencyCode), subscription:sub, _signed:sig });
       }
 
       // Standard data for other regions
@@ -602,7 +608,7 @@ console.log('✅ Confirmed in ~0.4 seconds:', tx);`.trim(),
 
       const data = standard[region];
       if (!data) return txt({ error:`Region ${region} not found. Deep data: SE/NO/DK/FI/IS/FO. Standard: EU/UK/US/GLOBAL.` });
-      return txt({ ...data as object, subscription:sub, _signed:sig });
+      return txt({ ...data as object, reasoning: buildComplianceReasoning(region), subscription:sub, _signed:sig });
     }
 
     // ── get_agent_onboarding ──────────────────────────────────────────
@@ -749,6 +755,7 @@ await client.publishBuilder(builder);`
         },
         source:     md.source,
         fetched_at: new Date(md.fetchedAt).toISOString(),
+        reasoning:  buildMarketReasoning(md.price_change_24h_pct, md.price_change_7d_pct, md.volume_24h_usd, md.market_cap_usd),
         tip:        "Pair with get_kta_rate for per-currency rates. Use for treasury/portfolio decisions.",
         _signed:    sig
       });
