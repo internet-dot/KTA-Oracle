@@ -30,7 +30,8 @@
     "api/batch.ts":      { "maxDuration": 10 },
     "api/calculate.ts":  { "maxDuration": 10 },
     "api/quote.ts":      { "maxDuration": 10 },
-    "api/history.ts":    { "maxDuration": 15 }
+    "api/history.ts":    { "maxDuration": 15 },
+    "api/compliance.ts": { "maxDuration": 5  }
   },
   "routes": [
     { "src": "/sse",                        "dest": "/api/sse.ts"        },
@@ -43,6 +44,8 @@
     { "src": "/calculate",                  "dest": "/api/calculate.ts"  },
     { "src": "/quote",                      "dest": "/api/quote.ts"      },
     { "src": "/status",                     "dest": "/api/status.ts"     },
+    { "src": "/compliance(/.*)?",           "dest": "/api/compliance.ts" },
+    { "src": "/compliance",                 "dest": "/api/compliance.ts" },
     { "src": "/whale(/.*)?",                "dest": "/api/whale.ts"      },
     { "src": "/whale",                      "dest": "/api/whale.ts"      },
     { "src": "/news(/.*)?",                 "dest": "/api/news.ts"       },
