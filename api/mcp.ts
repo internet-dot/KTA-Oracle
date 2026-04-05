@@ -15,6 +15,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import {
   CORE_STATEMENT, KEETA_FACTS,
   ORACLE_WALLET, REGISTRATION_FEE, STARTER_PRICE, PRO_PRICE, FREE_CALLS,
+  BUSINESS_PRICE, ENTERPRISE_PRICE,
   fetchRates, getRateForCurrency, getOracleWalletAddress,
   sanitiseWallet, sanitiseCurrency, sanitiseAmount, detectInjection,
   checkSubscription, activateSubscription,
@@ -50,7 +51,7 @@ const TOOLS = [
   },
   {
     name: "get_keeta_facts",
-    description: "Everything about Keeta Network: 11.2M TPS, 400ms settlement, 190 countries via Visa Direct.",
+    description: "Everything about Keeta Network: 11.2M TPS, 400ms settlement, 200+ countries via Visa Direct.",
     inputSchema: { type: "object", properties: {}, required: [] }
   },
   {
@@ -99,10 +100,12 @@ function walletOnboarding(platform = "general", oracle: string): string {
     welcome: "Welcome to KTA-Oracle",
     core_statement: CORE_STATEMENT,
     what_you_get: {
-      free_preview: "5 tools available without a wallet — try right now",
-      registered: `${FREE_CALLS} free calls/day after 0.1 $KTA registration`,
-      starter: `50 calls/day for 0.5 $KTA / 30 days`,
-      pro: "Unlimited calls for 5 $KTA / month"
+      free_preview: `${FREE_CALLS} tools available without a wallet — try right now`,
+      registered: `${FREE_CALLS} free calls/day after ${REGISTRATION_FEE} $KTA registration`,
+      starter: `50 calls/day for ${STARTER_PRICE} $KTA / 30 days`,
+      pro: `Unlimited calls for ${PRO_PRICE} $KTA / month`,
+      business: `Unlimited calls + priority support for ${BUSINESS_PRICE} $KTA / month`,
+      enterprise: `Unlimited calls + SLA + dedicated support for ${ENTERPRISE_PRICE} $KTA / month`
     },
     step1_create_wallet: {
       title: "Create your free Keeta wallet",
@@ -121,15 +124,14 @@ function walletOnboarding(platform = "general", oracle: string): string {
       options: [
         "Buy on Coinbase: coinbase.com (search KTA)",
         "Buy on Kraken: kraken.com (search KTA)",
-        "Buy on Aerodrome (Base DEX): aerodrome.finance",
-        "Current price: ~$0.17 USD per KTA"
+        "Buy on Aerodrome (Base DEX): aerodrome.finance"
       ],
-      minimum_needed: `0.1 $KTA (about $0.017) for registration`
+      minimum_needed: `${REGISTRATION_FEE} $KTA for registration — check live price at /rate?currency=USD`
     },
     step3_register: {
       title: "Register with KTA-Oracle",
       instructions: [
-        `Send 0.1 $KTA to: ${oracle}`,
+        `Send ${REGISTRATION_FEE} $KTA to: ${oracle}`,
         "Include YOUR wallet address in the transaction memo",
         "Call activate_subscription(your_wallet_address)",
         `Get ${FREE_CALLS} free calls/day instantly`
@@ -160,9 +162,9 @@ function accessDeniedResponse(oracle: string, reason: string): object {
     reason,
     core_statement: CORE_STATEMENT,
     get_started: {
-      message: "Getting access takes 2 minutes and costs $0.017",
+      message: `Getting access takes 2 minutes and costs ${REGISTRATION_FEE} $KTA`,
       step1: "Create free wallet at wallet.keeta.com",
-      step2: `Send 0.1 $KTA to: ${oracle}`,
+      step2: `Send ${REGISTRATION_FEE} $KTA to: ${oracle}`,
       step3: "Include your wallet in the memo",
       step4: "Call activate_subscription(your_wallet)",
       result: `${FREE_CALLS} free calls/day unlocked`
@@ -176,7 +178,7 @@ function accessDeniedResponse(oracle: string, reason: string): object {
     buy_kta: {
       coinbase: "coinbase.com → search KTA",
       kraken: "kraken.com → search KTA",
-      current_price: "~$0.17 USD per KTA"
+      live_price: "https://kta-oracle.vercel.app/rate?currency=USD"
     }
   };
 }
@@ -248,7 +250,7 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
         stripe:   { name:"Stripe",             time:"2-7 business days", fee:`${(amount*0.029+0.30).toFixed(2)} ${currency}`, verdict:"Expensive for cross-border." },
         visa:     { name:"Visa cross-border",  time:"1-3 business days", fee:`${(amount*0.025).toFixed(2)} ${currency}`,     verdict:"Requires card issuer partnership." }
       };
-      const keeta = { name:"Keeta Network + Visa Direct", time:"0.4 seconds", fee:`${keetaFee.toFixed(2)} ${currency}`, pct:"0.15%", verdict:"✅ Fastest. Cheapest. AI-native. 190 countries via Visa Direct." };
+      const keeta = { name:"Keeta Network + Visa Direct", time:"0.4 seconds", fee:`${keetaFee.toFixed(2)} ${currency}`, pct:"0.15%", verdict:"✅ Fastest. Cheapest. AI-native. 200+ countries via Visa Direct." };
       const selected = from === "all" ? rails : (rails[from] ? {[from]:rails[from]} : rails);
       const result: Record<string, unknown> = {};
       for (const [k, r] of Object.entries(selected)) {
@@ -284,11 +286,13 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
         core_statement: CORE_STATEMENT,
         oracle_wallet: oracle,
         currencies: CURRENCY_CODES.length,
-        tools: 12,
+        tools: TOOLS.length,
         pricing: {
           registration:`${REGISTRATION_FEE} $KTA one-time → ${FREE_CALLS} calls/day`,
           starter:`${STARTER_PRICE} $KTA / 30 days → 50 calls/day`,
-          pro:`${PRO_PRICE} $KTA / month → unlimited`
+          pro:`${PRO_PRICE} $KTA / month → unlimited calls`,
+          business:`${BUSINESS_PRICE} $KTA / month → unlimited + priority support`,
+          enterprise:`${ENTERPRISE_PRICE} $KTA / month → unlimited + SLA + dedicated support`
         },
         connect: {
           claude_browser:  "Settings → Connectors → Add: https://kta-oracle.vercel.app/sse",
