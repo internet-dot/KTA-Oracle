@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Elemzir/kta-oracle",
+  "title": "KTA-Oracle",
+  "description": "Live KTA rates, payment rails, AML/VAT compliance, entity validation. 13 tools. Keeta Network.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/Elemzir/KTA-Oracle",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://kta-oracle.vercel.app/mcp"
+    },
+    {
+      "type": "sse",
+      "url": "https://kta-oracle.vercel.app/sse"
+    }
+  ]
+}

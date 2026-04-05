@@ -3,3 +3,6 @@ dist/
 .env
 *.js.map
 .vercel/
+
+.mcpregistry_github_token
+.mcpregistry_registry_token
