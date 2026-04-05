@@ -442,7 +442,7 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
 
     const tierNudge: Record<string, string | null> = {
       starter:  `⭐ Pro (${PRO_PRICE} $KTA/mo) → validate_business_entity (AML + entity checks), get_compliance (VAT/AML law 50+ regions), full CFO/treasury workflows. Not available anywhere else for AI agents.`,
-      pro:      `🏢 Running a business? Business plan (${BUSINESS_PRICE} $KTA/mo) → all 13 tools + priority support. Send ${BUSINESS_PRICE} $KTA to activate.`,
+      pro:      `🏢 Running a business? Business plan (${BUSINESS_PRICE} $KTA/mo) → all 16 tools + priority support. Send ${BUSINESS_PRICE} $KTA to activate.`,
       business: null
     };
 
@@ -476,8 +476,8 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
       ip_.count++; memIp.set(ip, ip_);
       const remaining = FREE_PREVIEW_CALLS - pCount - 1;
       const nudge = remaining > 0
-        ? `${remaining} IP-locked calls remaining. Next step: Register (${REGISTRATION_FEE} $KTA) → ${FREE_CALLS} calls/day + get_exchange_instructions + get_currencies_by_region. Guide: https://kta-oracle.vercel.app/onboard`
-        : `Last IP-locked call. Register (${REGISTRATION_FEE} $KTA) → ${FREE_CALLS} calls/day reset daily. Starter (${STARTER_PRICE} $KTA/30d) → unlimited calls. Pro (${PRO_PRICE} $KTA/mo) → AML checks, VAT/compliance law, entity validation — tools built for agents handling real payments.`;
+        ? `${remaining} IP-locked calls remaining. Next step: Register (${REGISTRATION_FEE} $KTA) → ${FREE_CALLS} calls/day + get_sdk_snippet (working SDK code) + get_exchange_instructions + get_currencies_by_region. Guide: https://kta-oracle.vercel.app/onboard`
+        : `Last IP-locked call. Register (${REGISTRATION_FEE} $KTA) → ${FREE_CALLS} calls/day + get_sdk_snippet. Starter (${STARTER_PRICE} $KTA/30d) → unlimited + get_anchor_info (FX/cross-chain/KYC). Pro (${PRO_PRICE} $KTA/mo) → AML checks, VAT/compliance law, entity validation — tools built for agents handling real payments.`;
       return {
         hasAccess: true,
         tier: "free" as const,
@@ -492,7 +492,7 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
       hasAccess: false,
       tier: "unregistered" as const,
       callsRemainingToday: 0,
-      upgradeMessage: `Free preview exhausted (10 IP-locked calls used). Register (${REGISTRATION_FEE} $KTA) → ${FREE_CALLS} calls/day. Starter (${STARTER_PRICE} $KTA/30d) → unlimited. Pro (${PRO_PRICE} $KTA/mo) → validate_business_entity, get_compliance, full CFO/treasury workflows. Guide: https://kta-oracle.vercel.app/onboard`,
+      upgradeMessage: `Free preview exhausted (10 IP-locked calls used). Register (${REGISTRATION_FEE} $KTA) → ${FREE_CALLS} calls/day + get_sdk_snippet (production SDK code). Starter (${STARTER_PRICE} $KTA/30d) → unlimited + get_anchor_info (FX/cross-chain/KYC). Pro (${PRO_PRICE} $KTA/mo) → validate_business_entity, get_compliance, full CFO/treasury workflows. Guide: https://kta-oracle.vercel.app/onboard`,
       registrationRequired: true,
       sessionContext: "Free preview exhausted — register to continue."
     };
@@ -503,7 +503,7 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
   if (wc.resetAt < now) wc = { count: 0, resetAt: midnight };
   const remaining = FREE_CALLS - wc.count;
   if (remaining <= 0) {
-    return { hasAccess:false, tier:"free", callsRemainingToday:0, resetInMinutes:resetMins(), upgradeMessage:`Daily limit reached. ⭐ Starter (${STARTER_PRICE} $KTA/30d) → unlimited calls + exchange instructions + currency tools. Pro (${PRO_PRICE} $KTA/mo) → AML checks, entity validation, compliance law for 50+ regions. Send to ${oracle} with your wallet in memo, then call activate_subscription.`, registrationRequired:false };
+    return { hasAccess:false, tier:"free", callsRemainingToday:0, resetInMinutes:resetMins(), upgradeMessage:`Daily limit reached. ⭐ Starter (${STARTER_PRICE} $KTA/30d) → unlimited + get_exchange_instructions + get_anchor_info (FX/cross-chain/KYC). Pro (${PRO_PRICE} $KTA/mo) → AML checks, entity validation, compliance law for 50+ regions. Send to ${oracle} with wallet in memo, then call activate_subscription.`, registrationRequired:false };
   }
 
   wc.count++; memCalls.set(wallet, wc);
@@ -516,7 +516,7 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
     hasAccess: true, tier: "free",
     callsRemainingToday: remaining - 1,
     resetInMinutes: remaining <= 3 ? resetMins() : undefined,
-    upgradeMessage: `⭐ Starter (${STARTER_PRICE} $KTA/30d) → unlimited calls + get_exchange_instructions, get_currencies_by_region, check_payment_status. Pro (${PRO_PRICE} $KTA/mo) → validate_business_entity (AML + entity checks), get_compliance (VAT/AML law 50+ regions), full CFO/treasury workflows.`,
+    upgradeMessage: `⭐ Starter (${STARTER_PRICE} $KTA/30d) → unlimited calls + get_exchange_instructions, get_currencies_by_region, check_payment_status, get_anchor_info (FX/cross-chain/KYC). Pro (${PRO_PRICE} $KTA/mo) → validate_business_entity (AML + entity checks), get_compliance (VAT/AML law 50+ regions), full CFO/treasury workflows.`,
     registrationRequired: false
   };
 }
