@@ -518,8 +518,8 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
     kvSet(`sub:${wallet}`, sub, Math.round((sub.expiresAt - now) / 1000)).catch(() => {});
 
     const tierNudge: Record<string, string | null> = {
-      starter:  `⭐ Pro (${PRO_PRICE} $KTA/mo) → validate_business_entity (AML + entity checks), get_compliance (VAT/AML law 50+ regions), full CFO/treasury workflows. Not available anywhere else for AI agents.`,
-      pro:      `🏢 Running a business? Business plan (${BUSINESS_PRICE} $KTA/mo) → all 16 tools + priority support. Send ${BUSINESS_PRICE} $KTA to activate.`,
+      starter:  `Your Starter plan doesn't include AML or compliance tools. If you're handling regulated payments, Pro (${PRO_PRICE} $KTA/mo) adds validate_business_entity and get_compliance — VAT rates, AML thresholds, and entity verification for 50+ regions. Guide: https://kta-oracle.vercel.app/onboard`,
+      pro:      `All compliance tools active. Business plan (${BUSINESS_PRICE} $KTA/mo) adds priority support and a direct line for custom integrations — useful for high-volume workflows. Contact @Elemzir on X or send ${BUSINESS_PRICE} $KTA to activate.`,
       business: null
     };
 
@@ -538,7 +538,7 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
   let ip_ = memIp.get(ip) ?? { count: 0, resetAt: midnight };
   if (ip_.resetAt < now) ip_ = { count: 0, resetAt: midnight };
   if (ip_.count >= IP_LIMIT) {
-    return { hasAccess:false, tier:"free", callsRemainingToday:0, resetInMinutes:resetMins(), upgradeMessage:`IP limit reached. Register with ${REGISTRATION_FEE} $KTA or upgrade to Starter (${STARTER_PRICE} $KTA) at ${oracle} then call activate_subscription.`, registrationRequired:false };
+    return { hasAccess:false, tier:"free", callsRemainingToday:0, resetInMinutes:resetMins(), upgradeMessage:`Too many requests from this connection. Send ${REGISTRATION_FEE} $KTA to ${oracle} with your wallet address in the memo, then call activate_subscription — this locks your access to your wallet instead of your connection.`, registrationRequired:false };
   }
 
   // ── Free preview tier ──
@@ -553,8 +553,8 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
       ip_.count++; memIp.set(ip, ip_);
       const remaining = FREE_PREVIEW_CALLS - pCount - 1;
       const nudge = remaining > 0
-        ? `${remaining} free preview calls remaining. Next step: Register (${REGISTRATION_FEE} $KTA) → ${FREE_CALLS} calls/day + get_sdk_snippet (working SDK code) + get_exchange_instructions + get_currencies_by_region. Guide: https://kta-oracle.vercel.app/onboard`
-        : `Last free preview call. Register (${REGISTRATION_FEE} $KTA) → ${FREE_CALLS} calls/day + get_sdk_snippet. Starter (${STARTER_PRICE} $KTA/30d) → unlimited + get_anchor_info (FX/cross-chain/KYC). Pro (${PRO_PRICE} $KTA/mo) → AML checks, VAT/compliance law, entity validation — tools built for agents handling real payments.`;
+        ? `${remaining} free preview call${remaining === 1 ? "" : "s"} left. Register (${REGISTRATION_FEE} $KTA, one-time) → ${FREE_CALLS} calls/day, unlocked instantly. Guide: https://kta-oracle.vercel.app/onboard`
+        : `This is your last free preview call. Liked what you saw? Register in 2 minutes: send ${REGISTRATION_FEE} $KTA to the oracle wallet with your wallet address in the memo, then call activate_subscription. Or go straight to Starter (${STARTER_PRICE} $KTA / 30 days) for unlimited calls + 4 more tools.`;
       return {
         hasAccess: true,
         tier: "free" as const,
@@ -569,9 +569,9 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
       hasAccess: false,
       tier: "unregistered" as const,
       callsRemainingToday: 0,
-      upgradeMessage: `Free Preview used (10 calls). Register (${REGISTRATION_FEE} $KTA) → ${FREE_CALLS} calls/day + get_sdk_snippet (production SDK code). Starter (${STARTER_PRICE} $KTA/30d) → unlimited + get_anchor_info (FX/cross-chain/KYC). Pro (${PRO_PRICE} $KTA/mo) → validate_business_entity, get_compliance, full CFO/treasury workflows. Guide: https://kta-oracle.vercel.app/onboard`,
+      upgradeMessage: `You've used all 10 free preview calls. To continue: send ${REGISTRATION_FEE} $KTA to ${oracle} with your wallet address in the memo — then call activate_subscription("your_wallet"). Takes 2 minutes. ${FREE_CALLS} calls/day unlocked instantly. Guide: https://kta-oracle.vercel.app/onboard`,
       registrationRequired: true,
-      sessionContext: "Free preview exhausted — register to continue."
+      sessionContext: "Free Preview complete (10/10). Register to continue — takes 2 minutes."
     };
   }
 
@@ -580,7 +580,7 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
   if (wc.resetAt < now) wc = { count: 0, resetAt: midnight };
   const remaining = FREE_CALLS - wc.count;
   if (remaining <= 0) {
-    return { hasAccess:false, tier:"free", callsRemainingToday:0, resetInMinutes:resetMins(), upgradeMessage:`Daily limit reached. ⭐ Starter (${STARTER_PRICE} $KTA/30d) → unlimited + get_exchange_instructions + get_anchor_info (FX/cross-chain/KYC). Pro (${PRO_PRICE} $KTA/mo) → AML checks, entity validation, compliance law for 50+ regions. Send to ${oracle} with wallet in memo, then call activate_subscription.`, registrationRequired:false };
+    return { hasAccess:false, tier:"free", callsRemainingToday:0, resetInMinutes:resetMins(), upgradeMessage:`Daily limit reached (${FREE_CALLS}/${FREE_CALLS} calls). Resets at midnight UTC. Want unlimited calls? Starter (${STARTER_PRICE} $KTA / 30 days) removes the daily cap and adds get_exchange_instructions, get_anchor_info, and check_payment_status. Send to ${oracle} with your wallet address in the memo, then call activate_subscription.`, registrationRequired:false };
   }
 
   wc.count++; memCalls.set(wallet, wc);
@@ -593,7 +593,7 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
     hasAccess: true, tier: "free",
     callsRemainingToday: remaining - 1,
     resetInMinutes: remaining <= 3 ? resetMins() : undefined,
-    upgradeMessage: `⭐ Starter (${STARTER_PRICE} $KTA/30d) → unlimited calls + get_exchange_instructions, get_currencies_by_region, check_payment_status, get_anchor_info (FX/cross-chain/KYC). Pro (${PRO_PRICE} $KTA/mo) → validate_business_entity (AML + entity checks), get_compliance (VAT/AML law 50+ regions), full CFO/treasury workflows.`,
+    upgradeMessage: `Want unlimited calls + 4 more tools? Starter (${STARTER_PRICE} $KTA / 30 days) removes the daily cap and unlocks get_exchange_instructions, get_currencies_by_region, check_payment_status, and get_anchor_info. Pro (${PRO_PRICE} $KTA/mo) adds validate_business_entity and get_compliance — AML checks and VAT law for 50+ regions.`,
     registrationRequired: false
   };
 }

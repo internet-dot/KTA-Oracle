@@ -315,11 +315,17 @@ KTA-Oracle does not just return raw data — several tools include a `reasoning`
     "summary": "Rate is within normal range. No special action needed.",
     "action": "PROCEED",
     "detail": "24h change is +1.2% — stable. Quality score: 98. Source: primary feed."
+  },
+  "_oracle": {
+    "calls_remaining": 7,
+    "next_step": "3 free preview calls left. Register (0.1 $KTA, one-time) → 20 calls/day, unlocked instantly."
   }
 }
 ```
 
 Agents can use the `reasoning.action` field directly in decision logic: `PROCEED`, `WAIT`, `FLAG_AML`, `UPGRADE_TIER`, etc.
+
+The `_oracle` footer is included on every response — agents always know how many calls remain and what to do next before they hit a limit.
 
 ---
 
@@ -447,7 +453,8 @@ Send to the oracle wallet with your wallet address in the memo, then call `activ
 |---------|----------|
 | Rate shows "fallback" | Normal — 4 sources tried. Retry in 60s. |
 | `get_kta_market_data` returns "unavailable" fields | CoinGecko rate limit hit — wait 60s and retry. Values fall back to cached rate. |
-| `get_sdk_snippet` access denied | Free Preview (10 calls/day, no wallet) or Registration required (0.1 $KTA). |
+| Free Preview exhausted | Send 0.1 $KTA to the oracle wallet with your wallet address in the memo, then call `activate_subscription("your_wallet")`. Takes 2 minutes. |
+| `get_sdk_snippet` access denied | Included in Free Preview (10 calls/day, no wallet) — if blocked, Free Preview is exhausted. Register: 0.1 $KTA. |
 | `get_anchor_info` access denied | Requires Starter subscription (10 $KTA / 30 days). |
 | Access denied on compliance/validate | Requires Pro subscription (100 $KTA / month). |
 | `reasoning` field missing from response | Not all tools include reasoning. Tools with reasoning: `get_kta_rate`, `get_exchange_instructions`, `compare_payment_rails`, `get_compliance`, `get_kta_market_data`. |
