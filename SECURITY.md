@@ -16,6 +16,6 @@ Please do NOT publicly disclose before we fix it.
 - Injection defence: all tool arguments sanitised. Malicious patterns rejected.
 - Response signing: every critical response signed with oracle identity.
 - IP rate limiting: persistent via Vercel KV.
-- Max payment cap: amounts above 10 $KTA capped at Pro tier. No exploit.
+- Max payment cap: single transaction amounts above 10,000 $KTA flagged for manual review. No exploit.
 - HTTPS: enforced via Vercel (TLS 1.3).
 - No personal data stored permanently.
