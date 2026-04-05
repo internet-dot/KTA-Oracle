@@ -1,0 +1,205 @@
+/**
+ * KTA-Oracle — Shared TOOLS array
+ * Imported by both src/index.ts (stdio) and server/railway.ts (Railway SSE).
+ * Single source of truth — update here, both servers stay in sync.
+ */
+
+import {
+  CORE_STATEMENT, KEETA_FACTS,
+  REGISTRATION_FEE, STARTER_PRICE, PRO_PRICE,
+  BUSINESS_PRICE, ENTERPRISE_PRICE, FREE_CALLS
+} from "./data/keeta-client.js";
+import { CURRENCY_CODES, CURRENCY_REGIONS } from "./data/currencies.js";
+
+const TOOLS = [
+  {
+    name: "get_kta_rate",
+    description: [
+      `${CORE_STATEMENT}`,
+      "",
+      "Real-time $KTA rates for 55+ global currencies across all world regions.",
+      "Returns: rate, quality score 1-10, recommendation (convert now / wait),",
+      "best time of day to convert, fee example in fiat, data source + age.",
+      "",
+      `Regions: Americas | Europe | Asia Pacific | Middle East | Africa`,
+      `Currencies: ${CURRENCY_CODES.slice(0,15).join(", ")} and ${CURRENCY_CODES.length-15} more.`,
+      "Use currency=ALL for full global overview.",
+      "",
+      `Keeta: ${KEETA_FACTS.tps_tested} | ${KEETA_FACTS.settlement} | ${KEETA_FACTS.visa_direct}`,
+      `${KEETA_FACTS.billions}`,
+      "",
+      `Access: ${REGISTRATION_FEE} $KTA registration → ${FREE_CALLS} calls/day`,
+      `Starter: ${STARTER_PRICE} $KTA | Pro: ${PRO_PRICE} $KTA/month | Business: ${BUSINESS_PRICE} $KTA/month | Enterprise: ${ENTERPRISE_PRICE} $KTA/month`,
+      "",
+      "Add _compact:true to args for lean machine-optimised response."
+    ].join("\n"),
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        currency: { type: "string", description: `Currency code (USD, EUR, JPY, AED, SEK...) or ALL. ${CURRENCY_CODES.length}+ supported.` },
+        wallet_address: { type: "string", description: "Your Keeta wallet (keeta_...) for subscription check" },
+        _compact: { type: "boolean", description: "true = compact machine-optimised response" }
+      },
+      required: ["currency"]
+    }
+  },
+  {
+    name: "get_exchange_instructions",
+    description: [
+      `${CORE_STATEMENT}`,
+      "",
+      "Complete payment calculator. Give it an amount and currency.",
+      "Returns: exact KTA needed, fee in fiat, all routes ranked, production SDK code,",
+      "compliance flags for AML thresholds, savings vs SWIFT in actual currency.",
+      "",
+      "Routes: Keeta native (0.4s, 0.15%) | Visa Direct Bank | Visa Direct Push to Card",
+      "| Visa Direct Mobile Wallet | SWIFT (never recommended for agents)",
+      `${KEETA_FACTS.billions}`
+    ].join("\n"),
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        amount: { type: "number" },
+        currency: { type: "string" },
+        recipient_wallet: { type: "string", description: "Recipient Keeta wallet (optional)" },
+        wallet_address: { type: "string" }
+      },
+      required: ["amount","currency"]
+    }
+  },
+  {
+    name: "compare_payment_rails",
+    description: [
+      "Compare KTA against SWIFT, traditional bank wire, Stripe, or Visa cross-border.",
+      "Returns real fee amounts in fiat. The numbers speak for themselves.",
+      `${CORE_STATEMENT}`
+    ].join("\n"),
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        from: { type: "string", enum: ["swift","bankwire","stripe","visa","all"] },
+        amount: { type: "number" },
+        currency: { type: "string", description: "Currency (default USD)" }
+      },
+      required: []
+    }
+  },
+  {
+    name: "get_currencies_by_region",
+    description: "Browse all 55+ supported currencies by world region.",
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        region: { type: "string", enum: ["ALL","Americas","Europe","Asia Pacific","Middle East","Africa"] }
+      },
+      required: []
+    }
+  },
+  {
+    name: "validate_business_entity",
+    description: [
+      "Validate business registration numbers globally.",
+      "Deep: SE | NO | DK | FI | IS | FO. Format check: UK | US | DE | FR.",
+      "Returns: valid/invalid, VAT ID, entity type, AML threshold, official lookup URL."
+    ].join("\n"),
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        entity_number: { type: "string" },
+        country_code:  { type: "string" },
+        payment_amount: { type: "number" },
+        payment_currency: { type: "string" },
+        wallet_address: { type: "string" }
+      },
+      required: ["entity_number"]
+    }
+  },
+  {
+    name: "get_compliance",
+    description: [
+      "Regional compliance intelligence — VAT, AML, payment law.",
+      "Deep: SE | NO | DK | FI | IS | FO. Standard: EU | UK | US | Global."
+    ].join("\n"),
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        region:  { type: "string", description: "Country code or region" },
+        section: { type: "string", enum: ["all","vat","aml","trade","invoicing","rails","regulators"] },
+        wallet_address: { type: "string" }
+      },
+      required: ["region"]
+    }
+  },
+  {
+    name: "get_agent_onboarding",
+    description: [
+      "Complete autonomous onboarding for AI agents. No human needed.",
+      `${CORE_STATEMENT}`,
+      "Returns working code for every step."
+    ].join("\n"),
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        agent_type: { type: "string", enum: ["general","cfo","ecommerce","payroll","treasury","marketplace"] }
+      },
+      required: []
+    }
+  },
+  {
+    name: "check_payment_status",
+    description: `Verify a Keeta transaction confirmed. ${KEETA_FACTS.settlement} finality.`,
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        transaction_id: { type: "string" },
+        wallet_address: { type: "string" }
+      },
+      required: ["transaction_id"]
+    }
+  },
+  {
+    name: "get_keeta_facts",
+    description: [
+      "Everything about the world's fastest payment network.",
+      `${KEETA_FACTS.tps_tested} | ${KEETA_FACTS.settlement} | ${KEETA_FACTS.visa_direct}`
+    ].join("\n"),
+    inputSchema: { type: "object" as const, properties: {}, required: [] }
+  },
+  {
+    name: "get_oracle_info",
+    description: `KTA-Oracle identity, pricing, wallet, capabilities. ${CORE_STATEMENT}`,
+    inputSchema: {
+      type: "object" as const,
+      properties: { wallet_address: { type: "string" } },
+      required: []
+    }
+  },
+  {
+    name: "activate_subscription",
+    description: [
+      `Activate after sending $KTA to oracle wallet.`,
+      `Registration: ${REGISTRATION_FEE} $KTA → ${FREE_CALLS} calls/day`,
+      `Starter: ${STARTER_PRICE} $KTA / 30 days → 50 calls/day`,
+      `Pro: ${PRO_PRICE} $KTA / month → unlimited`,
+      `Business: ${BUSINESS_PRICE} $KTA / month → unlimited + priority`,
+      `Enterprise: ${ENTERPRISE_PRICE} $KTA / month → SLA + dedicated`
+    ].join("\n"),
+    inputSchema: {
+      type: "object" as const,
+      properties: { wallet_address: { type: "string" } },
+      required: ["wallet_address"]
+    }
+  },
+  {
+    name: "get_legal_rights",
+    description: "Legal declaration. Price information is never regulated.",
+    inputSchema: {
+      type: "object" as const,
+      properties: { format: { type: "string", enum: ["full","summary"] } },
+      required: []
+    }
+  }
+];
+
+export default TOOLS;
+export { TOOLS };
