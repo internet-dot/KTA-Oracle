@@ -1,31 +1,30 @@
 # KTA-Oracle — How to Use
 
 > Complete guide. Every command. Every tool. Every endpoint.
+> Updated April 2026 — Major update with historical rates, calculator, blockchain anchors, status page.
 
 ---
 
 ## Quick start — no wallet needed
 
-Open any of these in your browser right now:
-
 ```
 https://kta-oracle.vercel.app/rate?currency=USD
-https://kta-oracle.vercel.app/rate?currency=EUR
-https://kta-oracle.vercel.app/rate?currency=SEK
+https://kta-oracle.vercel.app/rate/batch?currencies=USD,EUR,SEK,JPY,AED
+https://kta-oracle.vercel.app/rate/history?currency=USD&days=30
+https://kta-oracle.vercel.app/calculate?amount=10000&from=USD&to=SEK
 https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd
 https://kta-oracle.vercel.app/whale/alerts
 https://kta-oracle.vercel.app/news/latest
-https://kta-oracle.vercel.app/rails
+https://kta-oracle.vercel.app/rails?type=blockchain
+https://kta-oracle.vercel.app/status
 ```
 
 ---
 
 ## Rate endpoints
 
-### Get live $KTA rate
-
+### Single currency rate
 ```bash
-# Single currency
 GET /rate?currency=USD
 GET /rate?currency=EUR
 GET /rate?currency=SEK
@@ -36,214 +35,174 @@ GET /rate?currency=NOK
 GET /rate?currency=DKK
 GET /rate?currency=ISK
 GET /rate?currency=SGD
-
-# All 55+ currencies at once
-GET /rate?currency=ALL
-
-# With your wallet (for subscription check)
-GET /rate?currency=USD&wallet=keeta_yourwallethere
+GET /rate?currency=ALL    # All 55+ currencies
+GET /rate?currency=USD&wallet=keeta_yourwallet  # With subscription check
 ```
 
-**Response includes:**
-- Live rate (CoinGecko → CoinPaprika → Coinbase → Kraken)
-- Quality score (EXCELLENT / GOOD / NEUTRAL / HIGH / OVERPRICED)
-- Best time of day to convert
-- Fee example in fiat
-- Data source and timestamp
+### Batch rates (NEW — up to 20 currencies in one call)
+```bash
+GET /rate/batch?currencies=USD,EUR,SEK,JPY,AED,SGD,GBP,NOK
+
+# POST method
+curl -X POST https://kta-oracle.vercel.app/rate/batch \
+  -H "Content-Type: application/json" \
+  -d '{"currencies":["USD","EUR","SEK","JPY","AED","GBP"]}'
+```
+Use this for payroll systems, accounting software, or any app needing multiple rates at once.
+
+### Historical rates (NEW — for accounting and tax)
+```bash
+GET /rate/history?currency=USD&days=30
+GET /rate/history?currency=SEK&days=90
+GET /rate/history?currency=EUR&days=365
+```
+Returns daily rates for the requested period. Use for invoicing in arrears, tax reporting, and accounting reconciliation.
+
+---
+
+## Payment calculator (NEW)
+
+```bash
+# Basic calculation
+GET /calculate?amount=10000&from=USD&to=SEK
+
+# With recipient country
+GET /calculate?amount=50000&from=EUR&to=AED&recipient_country=UAE
+
+# POST method
+curl -X POST https://kta-oracle.vercel.app/calculate \
+  -H "Content-Type: application/json" \
+  -d '{"amount":10000,"from":"USD","to":"SEK"}'
+```
+
+Returns: exact KTA needed, fees for all rails, recommended route, ready-to-use SDK code.
+
+---
+
+## FX Rate Lock / Quote (NEW)
+
+```bash
+# Lock rate for 300 seconds
+GET /quote?amount=50000&from=USD&to=SEK&lock_seconds=300
+
+# POST method
+curl -X POST https://kta-oracle.vercel.app/quote \
+  -H "Content-Type: application/json" \
+  -d '{"amount":50000,"from":"USD","to":"SEK","lock_seconds":300}'
+```
+
+Returns: quote_id, locked rate, expires_at, KTA needed, SDK code to execute.
+Rate locked for up to 300 seconds while business approves the payment.
 
 ---
 
 ## Payment comparison
 
-### Compare Keeta vs legacy rails
-
 ```bash
-# vs SWIFT
 GET /compare?from=swift&amount=50000&currency=usd
-
-# vs Bank wire
 GET /compare?from=bankwire&amount=10000&currency=eur
-
-# vs Stripe
 GET /compare?from=stripe&amount=1000&currency=usd
-
-# vs Visa cross-border
 GET /compare?from=visa&amount=25000&currency=gbp
-
-# All rails at once
 GET /compare?from=all&amount=50000&currency=usd
-
-# Different amounts
-GET /compare?from=swift&amount=100000&currency=sek
-GET /compare?from=swift&amount=1000&currency=jpy
 ```
-
-**Response includes:**
-- Legacy rail: fee in fiat, time, verdict
-- Keeta: fee in fiat, time, verdict
-- Exact savings in fiat
-- Time saved
-- Ready-to-share tweet text
 
 ---
 
 ## Whale detector
 
-### Monitor large $KTA movements
-
 ```bash
-# All whale alerts
 GET /whale/alerts
-
-# Filter by minimum amount
 GET /whale/alerts?min_kta=50000
-
-# Filter by limit
 GET /whale/alerts?limit=5
-
-# With your wallet (Pro = real-time)
 GET /whale/alerts?wallet=keeta_yourwallet&min_kta=10000
 ```
 
-**Response includes:**
-- Alert level (medium / high / critical)
-- Amount moved in KTA and USD
-- From/to wallet (partial — privacy preserved)
-- Classification (whale / mega_whale / institutional)
-- Explorer link for verification
-- Whether wallets are known system wallets
-
-**Thresholds:**
-```
-Whale:       10,000+ KTA
-Institutional: 50,000+ KTA
-Mega whale:  100,000+ KTA
-```
+Thresholds: 10,000 KTA = whale | 50,000 = institutional | 100,000 = mega whale
 
 ---
 
 ## News and market
 
-### Keeta news feed
-
 ```bash
-# Latest news and market data
 GET /news/latest
-
-# Filter by category
 GET /news/latest?category=partnership
 GET /news/latest?category=technology
 GET /news/latest?category=corporate
 GET /news/latest?category=network
-
-# Limit results
 GET /news/latest?limit=5
 ```
 
-**Response includes:**
-- Live $KTA market data (price, 24h change, volume, market cap)
-- Market sentiment (BULLISH / NEUTRAL / BEARISH)
-- Confirmed Keeta milestones with sources
-- Official channel links
-- Upcoming confirmed features
+---
+
+## Rails and blockchain anchors (UPDATED)
+
+```bash
+GET /rails                      # Everything
+GET /rails?type=fiat            # Fiat rails only
+GET /rails?type=blockchain      # Blockchain anchors (Base confirmed + more)
+GET /rails?type=stablecoins     # USDC + EURC
+GET /rails?type=investment      # Treasury + stocks + atomic swaps
+GET /rails?type=tokenized       # All 23 tokenized currencies
+```
+
+Blockchain anchors confirmed:
+- Base (Ethereum L2) — KTA token lives here
+- USDC + EURC via Circle — confirmed by Keeta
+
+Connectable via Anchor: Ethereum, Solana, Bitcoin, Polygon, Arbitrum, Optimism, BNB Chain, Avalanche
 
 ---
 
-## Rails database
-
-### All confirmed Keeta payment rails
+## Status page (NEW)
 
 ```bash
-# All rails
-GET /rails
-
-# Fiat rails only
-GET /rails?type=fiat
-
-# Blockchain rails only
-GET /rails?type=blockchain
-
-# Investment rails
-GET /rails?type=investment
-
-# Rails supporting a specific currency
-GET /rails?currency=SEK
-GET /rails?currency=USD
-GET /rails?currency=EUR
+GET /status
 ```
 
-**Response includes:**
-- Confirmed rails with sources
-- Speed, fee range, direction (send/receive)
-- Countries supported
-- Confidence level (confirmed vs expanding)
-- Source URL and verification date
+Shows live status of all services, SLA guarantees, uptime info. Auto-refreshes every 60 seconds.
+
+SLA guarantees:
+- 99.9% uptime for Pro subscribers
+- Rate data refreshed every 60 seconds
+- Whale alert latency: within 5 minutes
+- 4 rate source fallback chain
 
 ---
 
 ## Compliance
 
-### Regional compliance data (requires registration)
-
 ```bash
-# Deep data — Nordic countries
-GET /compliance?region=SE    # Sweden — VAT, AML, law references
-GET /compliance?region=NO    # Norway
-GET /compliance?region=DK    # Denmark
-GET /compliance?region=FI    # Finland
-GET /compliance?region=IS    # Iceland
-GET /compliance?region=FO    # Faroe Islands
-
-# Standard data — other regions
-GET /compliance?region=EU    # European Union
-GET /compliance?region=UK    # United Kingdom
-GET /compliance?region=US    # United States
-GET /compliance?region=GLOBAL # Global principles
-
-# Filter by section
+GET /compliance?region=SE
+GET /compliance?region=NO
+GET /compliance?region=DK
+GET /compliance?region=FI
+GET /compliance?region=IS
+GET /compliance?region=FO
+GET /compliance?region=EU
+GET /compliance?region=UK
+GET /compliance?region=US
+GET /compliance?region=GLOBAL
 GET /compliance?region=SE&section=vat
 GET /compliance?region=SE&section=aml
-GET /compliance?region=SE&section=regulators
 ```
 
 ---
 
 ## Business entity validation
 
-### Validate business registration numbers
-
 ```bash
-# Auto-detects country from format
-GET /validate?entity=5560000000          # Swedish org number
-GET /validate?entity=912345678           # Norwegian org number
-GET /validate?entity=12345678            # Danish CVR
-GET /validate?entity=1234567-8           # Finnish Y-tunnus
-
-# With payment AML check
-GET /validate?entity=5560000000&amount=100000&currency=SEK
+GET /validate?entity=5560000000           # Swedish org number
+GET /validate?entity=912345678            # Norwegian org number
+GET /validate?entity=12345678             # Danish CVR
+GET /validate?entity=1234567-8            # Finnish Y-tunnus
+GET /validate?entity=5560000000&amount=100000&currency=SEK  # With AML check
 ```
 
 ---
 
-## Oracle info
+## Connect as MCP
 
-```bash
-GET /discover        # Full oracle self-introduction
-GET /identity        # Proof of Personality + signing
-GET /stats           # Live oracle stats
-GET /tools           # All 12 MCP tools listed
-GET /heartbeat       # Health check
-GET /onboard         # Wallet creation guide (HTML page)
-GET /donate          # Donation page (HTML page)
-GET /rails           # Rails database
-```
-
----
-
-## Connect as MCP server
-
-### Claude Desktop config
-
+### Claude Desktop
 ```json
 {
   "mcpServers": {
@@ -255,182 +214,139 @@ GET /rails           # Rails database
   }
 }
 ```
+Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+Mac: `~/Library/Application Support/Claude/claude_desktop_config.json`
 
-File location:
-- Windows: `%APPDATA%\Claude\claude_desktop_config.json`
-- Mac: `~/Library/Application Support/Claude/claude_desktop_config.json`
-
-### Claude.ai browser connector
-
+### Claude.ai browser
 ```
 Settings → Connectors → Add custom connector
 Name: KTA-Oracle
 URL:  https://kta-oracle.vercel.app/sse
 ```
 
-### MCP JSON-RPC direct
-
+### MCP JSON-RPC
 ```bash
-# List all tools
+# List tools
 curl -X POST https://kta-oracle.vercel.app/mcp \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","method":"tools/list","id":1}'
 
-# Call a tool
+# Call tool
 curl -X POST https://kta-oracle.vercel.app/mcp \
   -H "Content-Type: application/json" \
-  -d '{
-    "jsonrpc":"2.0",
-    "method":"tools/call",
-    "params":{
-      "name":"get_kta_rate",
-      "arguments":{"currency":"USD"}
-    },
-    "id":2
-  }'
-
-# Get oracle info
-curl -X POST https://kta-oracle.vercel.app/mcp \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"get_oracle_info","arguments":{}},"id":3}'
+  -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"get_kta_rate","arguments":{"currency":"USD"}},"id":2}'
 ```
 
 ### ChatGPT Custom GPT
-
 ```
 Create GPT → Configure → Add Action
 Import from URL: https://kta-oracle.vercel.app/openapi.json
 ```
 
-### Smithery (one click)
-
+### Agentverse
 ```
-smithery.ai → search "KTA-Oracle" → Connect to Claude
+https://agentverse.ai/agents/kta-oracle
+Chat directly — no setup needed.
+Understands plain English: "What is KTA in USD?" / "Compare SWIFT vs Keeta"
+```
+
+### Smithery
+```
+smithery.ai → search KTA-Oracle → Connect to Claude
 ```
 
 ---
 
 ## Embed widget
 
-### JavaScript widget (any website)
-
 ```html
 <script src="https://kta-oracle.vercel.app/widget.js"></script>
-
-<!-- Light theme -->
 <div class="kta-oracle-widget" data-currency="USD"></div>
+<div class="kta-oracle-widget" data-currency="SEK" data-theme="dark"></div>
 
-<!-- Dark theme -->
-<div class="kta-oracle-widget" data-currency="EUR" data-theme="dark"></div>
-
-<!-- Multiple currencies -->
-<div class="kta-oracle-widget" data-currency="USD"></div>
-<div class="kta-oracle-widget" data-currency="SEK"></div>
-<div class="kta-oracle-widget" data-currency="JPY"></div>
-```
-
-### iFrame embed
-
-```html
-<!-- Light -->
-<iframe
-  src="https://kta-oracle.vercel.app/embed?currency=USD&theme=light"
-  width="280"
-  height="120"
-  frameborder="0">
-</iframe>
-
-<!-- Dark -->
-<iframe
-  src="https://kta-oracle.vercel.app/embed?currency=SEK&theme=dark"
-  width="280"
-  height="120"
-  frameborder="0">
-</iframe>
+<!-- iFrame -->
+<iframe src="https://kta-oracle.vercel.app/embed?currency=USD&theme=light" width="280" height="120" frameborder="0"></iframe>
 ```
 
 ---
 
 ## Get access
 
-### Step 1 — Create Keeta wallet (free, 2 minutes)
-
 ```
-Go to: wallet.keeta.com
-Create wallet → save seed phrase securely
-Your wallet starts with: keeta_
-```
+Step 1: wallet.keeta.com — create free wallet (2 minutes)
+Step 2: Buy $KTA on Coinbase or Kraken (~$0.17 per KTA)
+Step 3: Send 0.1 $KTA to:
+        keeta_aab4y4nd5ug4nnzjtp5fslfsrdv7pnxfbeexafwolqs4mgxrb2ppontfqb64tzi
+Step 4: Call activate_subscription(your_wallet_address)
+Step 5: Get 10 free calls/day instantly
 
-### Step 2 — Get $KTA
-
-```
-Coinbase:  coinbase.com → search KTA
-Kraken:    kraken.com → search KTA
-Aerodrome: aerodrome.finance (DEX on Base)
-Current price: ~$0.17 USD per KTA
-```
-
-### Step 3 — Register
-
-```
-Send 0.1 $KTA to oracle wallet:
-keeta_aab4y4nd5ug4nnzjtp5fslfsrdv7pnxfbeexafwolqs4mgxrb2ppontfqb64tzi
-
-Include your wallet address in the memo.
-Then call activate_subscription(your_wallet_address)
-```
-
-### Step 4 — Deep link (mobile)
-
-Open Keeta Pay app and send directly:
-```
+Mobile deep link:
 keeta://pay?to=keeta_aab4y4nd5ug4nnzjtp5fslfsrdv7pnxfbeexafwolqs4mgxrb2ppontfqb64tzi&amount=0.1&memo=registration
-```
 
-Or visit: **https://kta-oracle.vercel.app/onboard**
+Full guide: https://kta-oracle.vercel.app/onboard
+```
 
 ---
 
 ## Pricing
 
-| Tier | Price | Calls/day | Features |
-|------|-------|-----------|---------|
+| Tier | Price | Calls/day | Key Features |
+|------|-------|-----------|-------------|
 | Free preview | 0 | 3 total | Try it out |
-| Registration | 0.1 $KTA one-time | 10 | All currencies, basic features |
-| Starter | 0.5 $KTA / 30 days | 50 | + compliance, entity validation |
-| Pro | 5 $KTA / month | Unlimited | + real-time whale alerts, all features |
+| Registration | 0.1 $KTA one-time | 10 | All currencies, calculator, batch |
+| Starter | 0.5 $KTA / 30 days | 50 | + compliance, history, entity validation |
+| Pro | 5 $KTA / month | Unlimited | + real-time whale alerts, SLA guarantee |
 
 ---
 
-## Support the oracle
+## Business use cases
 
-If KTA-Oracle saves you time or money:
+```
+PAYROLL SYSTEM:
+  GET /rate/batch?currencies=USD,EUR,SEK,JPY,AED,SGD,GBP
+  Process all employee currencies in one call.
 
-**Donate at: https://kta-oracle.vercel.app/donate**
+ACCOUNTING SOFTWARE:
+  GET /rate/history?currency=SEK&days=90
+  Get exact rate on invoice date for bookkeeping.
 
-Any amount helps. Donations above 0.5 $KTA unlock Starter access.
-Donations above 5 $KTA unlock Pro access.
+PAYMENT PROCESSOR:
+  GET /calculate?amount=50000&from=USD&to=AED
+  Exact KTA needed + fees + ready SDK code.
+
+TREASURY MANAGEMENT:
+  GET /quote?amount=1000000&from=EUR&to=USD&lock_seconds=300
+  Lock rate while CFO approves large payment.
+
+COMPLIANCE OFFICER:
+  GET /validate?entity=5560000000&amount=500000&currency=SEK
+  AML check + entity verification in one call.
+
+AI AGENT:
+  POST /mcp with tools/call
+  Autonomous payment intelligence. Pays in $KTA. No human.
+```
 
 ---
 
 ## Troubleshooting
 
-**Rate shows fallback**
-→ Normal — oracle tries 4 sources. Fallback means all temporarily unavailable.
-→ Try again in 60 seconds.
-
-**Access denied after paying**
-→ Call `activate_subscription(your_wallet_address)` with exact wallet you paid from.
-→ Include wallet in memo when sending.
-
-**Claude connector fails**
-→ Try Smithery connection instead: smithery.ai → KTA-Oracle → Connect
-→ Or use REST API directly.
-
-**Wrong currency code**
-→ Use uppercase 3-letter ISO codes: USD, EUR, SEK, JPY, GBP, AED
-→ Full list at: /tools
+```
+Rate shows fallback → Normal. 4 sources tried. Retry in 60s.
+History unavailable → CoinGecko rate limit. Retry in 60s.
+Access denied → Call activate_subscription with exact sending wallet.
+Claude connector fails → Use Smithery instead or REST API.
+Wrong currency code → Use uppercase ISO: USD EUR SEK JPY GBP AED.
+```
 
 ---
 
-*KTA-Oracle · github.com/Elemzir/KTA-Oracle · kta-oracle.vercel.app*
+## Support
+
+**Donate: https://kta-oracle.vercel.app/donate**
+**Status: https://kta-oracle.vercel.app/status**
+**GitHub: https://github.com/Elemzir/KTA-Oracle**
+
+---
+
+*KTA-Oracle · kta-oracle.vercel.app · Updated April 2026*

@@ -1,50 +1,94 @@
 # KTA-Oracle
 
 > **The only AI oracle for Keeta Network.**
-> **Whale alerts. Live rates. 200+ countries. The most complete Keeta intelligence ever built.**
+> **Whale alerts. Live rates. 200+ countries. Historical data. Payment calculator. The most complete Keeta intelligence ever built.**
 
-[![Status](https://img.shields.io/badge/Status-Live-brightgreen)](https://kta-oracle.vercel.app)
+[![Status](https://img.shields.io/badge/Status-Live-brightgreen)](https://kta-oracle.vercel.app/status)
 [![Keeta](https://img.shields.io/badge/Keeta-11.2M_TPS-blue)](https://keeta.com)
 [![Currencies](https://img.shields.io/badge/Currencies-55+-brightgreen)](https://kta-oracle.vercel.app/tools)
 [![Countries](https://img.shields.io/badge/Countries-200+-orange)](https://keeta.com)
 [![MCP](https://img.shields.io/badge/Protocol-Open_MCP-purple)](https://modelcontextprotocol.io)
+[![Uptime](https://img.shields.io/badge/Uptime-99.9%25_SLA-brightgreen)](https://kta-oracle.vercel.app/status)
 
 📖 **[Full command reference → HOW-TO-USE.md](./HOW-TO-USE.md)**
+🔴 **[Live Status → kta-oracle.vercel.app/status](https://kta-oracle.vercel.app/status)**
+
+---
+
+## 🆕 What's new — Major Update April 2026
+
+```
+NEW: /status          — Live status page with SLA info
+NEW: /calculate       — Payment calculator (exact KTA + fees + SDK code)
+NEW: /quote           — FX rate lock up to 300 seconds
+NEW: /rate/batch      — Up to 20 currencies in one API call
+NEW: /rate/history    — Historical rates for accounting and tax reporting
+NEW: /rails           — Full blockchain anchor section (Base confirmed, 8 more)
+IMPROVED: /rails      — Tokenized currencies, atomic swaps, all anchors
+IMPROVED: All endpoints — 200+ countries (updated from 190)
+```
 
 ---
 
 ## Try free right now — no wallet needed
 
-> [📈 **Live Rates**](https://kta-oracle.vercel.app/rate?currency=USD) | [💸 **Compare SWIFT**](https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd) | [🐋 **Whale Alerts**](https://kta-oracle.vercel.app/whale/alerts)
+> [📈 **Live Rates**](https://kta-oracle.vercel.app/rate?currency=USD) | [💸 **Payment Calculator**](https://kta-oracle.vercel.app/calculate?amount=10000&from=USD&to=SEK) | [🐋 **Whale Alerts**](https://kta-oracle.vercel.app/whale/alerts)
 >
-> [📰 **Latest News**](https://kta-oracle.vercel.app/news/latest) | [🛤️ **Rails Info**](https://kta-oracle.vercel.app/rails) | [🔍 **Discover**](https://kta-oracle.vercel.app/discover)
+> [📰 **Latest News**](https://kta-oracle.vercel.app/news/latest) | [🛤️ **Rails + Blockchains**](https://kta-oracle.vercel.app/rails) | [🟢 **Status Page**](https://kta-oracle.vercel.app/status)
 
-### Raw API Endpoints (Copy/Paste)
+### Quick API (Copy/Paste)
 ```
 https://kta-oracle.vercel.app/rate?currency=USD
+https://kta-oracle.vercel.app/rate/batch?currencies=USD,EUR,SEK,JPY,AED
+https://kta-oracle.vercel.app/rate/history?currency=USD&days=30
+https://kta-oracle.vercel.app/calculate?amount=50000&from=USD&to=SEK
 https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd
 https://kta-oracle.vercel.app/whale/alerts
 https://kta-oracle.vercel.app/news/latest
-https://kta-oracle.vercel.app/rails
-https://kta-oracle.vercel.app/discover
+https://kta-oracle.vercel.app/rails?type=blockchain
+https://kta-oracle.vercel.app/status
 ```
 
 **SWIFT charges $1,050 to send $50,000. Keeta charges $75. Settles in 0.4 seconds.**
 
 ---
 
-## What KTA-Oracle does
+## Why KTA-Oracle
 
 ```
-55+ currency rates    Real-time $KTA rates with quality scoring
-Whale detector        Monitor large $KTA movements on-chain
-Payment comparison    Keeta vs SWIFT vs Stripe vs Visa — real fees
-Rails database        All confirmed Keeta rails — sourced and verified
-News feed             Keeta announcements and live market data
-Compliance data       Deep: SE/NO/DK/FI/IS/FO. Standard: EU/UK/US
-Entity validation     Business number validation worldwide
-Agent onboarding      Create Keeta wallet — working code included
-Donation page         Support the oracle with $KTA
+vs Competitors:
+  Only oracle with historical rate data (needed for accounting)
+  Only oracle with batch rate queries (needed for payroll systems)
+  Only oracle with payment calculator (exact KTA + SDK code)
+  Only oracle with FX rate lock (needed for business quotes)
+  Only oracle with live status page + SLA guarantees
+  Only oracle that earns $KTA autonomously (no human needed)
+  Only oracle listed on 5 registries simultaneously
+  Works with Claude, ChatGPT, Gemini, Grok — any AI
+```
+
+---
+
+## Complete Capabilities
+
+```
+55+ currency rates      Live $KTA rates with quality scoring
+Batch rates             Up to 20 currencies in one API call
+Historical rates        30-365 days for accounting + tax
+Payment calculator      Exact KTA needed + fees + ready SDK code
+FX rate lock            Lock rate for up to 300 seconds
+Payment comparison      Keeta vs SWIFT vs Stripe vs Visa — real fees
+Whale detector          Monitor large $KTA movements on-chain
+News feed               Keeta announcements + live market data
+Rails database          13 confirmed rails + blockchain anchors
+Blockchain anchors      Base confirmed + 8 more connectable
+Tokenized currencies    23 tokenized fiat currencies (KUSD,KEUR,KGBP live)
+Atomic swaps            Any two assets — trustless, instant
+Compliance data         Deep: SE/NO/DK/FI/IS/FO. Standard: EU/UK/US
+Entity validation       Business number validation worldwide
+Status page             Live uptime + SLA guarantees
+Agent onboarding        Create Keeta wallet — working code
+Donation page           Support with $KTA — Keeta Pay deep link
 ```
 
 ---
@@ -67,9 +111,9 @@ https://kta-oracle.vercel.app/openapi.json
 ### Gemini / Grok / Any AI
 ```bash
 curl https://kta-oracle.vercel.app/rate?currency=USD
-curl https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd
+curl "https://kta-oracle.vercel.app/calculate?amount=50000&from=USD&to=SEK"
 curl https://kta-oracle.vercel.app/whale/alerts
-curl https://kta-oracle.vercel.app/news/latest
+curl https://kta-oracle.vercel.app/rails?type=blockchain
 ```
 
 ### Claude Desktop
@@ -94,7 +138,6 @@ smithery.ai → search KTA-Oracle → Connect to Claude
 ```
 https://agentverse.ai/agents/kta-oracle
 ```
-Chat with KTA-Oracle directly on Agentverse — no setup needed.
 
 ### Developer / MCP JSON-RPC
 ```bash
@@ -115,8 +158,31 @@ curl -X POST https://kta-oracle.vercel.app/mcp \
 90+ fiat rails    ACH, Wire, Visa Direct, and expanding
 23 tokens         Tokenized fiat currencies on-chain 1:1 backed
 Atomic swaps      Any two assets — trustless, instant
+Base confirmed    KTA token on Base (Ethereum L2 by Coinbase)
 Bank acquisition  Announced January 2026
 Eric Schmidt      Backed — $20M raised
+```
+
+---
+
+## Blockchain Anchors
+
+```
+CONFIRMED:
+  Base (Ethereum L2)    KTA token lives here. Coinbase ecosystem.
+  USDC + EURC           Cross-chain bridge confirmed by Keeta.
+
+CONNECTABLE VIA ANCHOR:
+  Ethereum    Very High likelihood — Base is Ethereum L2
+  Solana      High — payments chain, strong fit
+  Bitcoin     High — via wrapped BTC anchor
+  Polygon     High — EVM compatible
+  Arbitrum    High — Ethereum L2
+  Optimism    High — Ethereum L2
+  BNB Chain   Medium — separate ecosystem
+  Avalanche   Medium — EVM compatible
+
+Full data: kta-oracle.vercel.app/rails?type=blockchain
 ```
 
 ---
@@ -126,36 +192,43 @@ Eric Schmidt      Backed — $20M raised
 | Tier | Price | Calls | Features |
 |------|-------|-------|---------|
 | Free preview | 0 $KTA | 3 calls | Try before you register |
-| Registration | 0.1 $KTA one-time | 10/day | All currencies |
-| Starter | 0.5 $KTA / 30 days | 50/day | + compliance data |
-| Pro | 5 $KTA / month | Unlimited | + real-time whale alerts |
+| Registration | 0.1 $KTA one-time | 10/day | All currencies + calculator |
+| Starter | 0.5 $KTA / 30 days | 50/day | + compliance + history |
+| Pro | 5 $KTA / month | Unlimited | + real-time whale alerts + batch |
+
+**SLA: 99.9% uptime for Pro subscribers. Rate data refreshed every 60 seconds.**
 
 ---
 
 ## All endpoints
 
 ```
-GET /                     Live status + rates + market data
-GET /rate?currency=USD    Live $KTA rate with quality score
-GET /compare?from=swift   Payment rail comparison
-GET /whale/alerts         Whale detector — large $KTA movements
-GET /news/latest          Keeta news and market updates
-GET /rails                All confirmed Keeta rails (sourced)
-GET /discover             Full oracle introduction
-GET /identity             Proof of Personality
-GET /stats                Live oracle stats
-GET /onboard              Wallet creation guide
-GET /donate               Support the oracle
-GET /widget.js            Embed on any website
-GET /embed?currency=USD   iFrame rate widget
-GET /sse                  MCP SSE stream (Claude connector)
-POST /mcp                 MCP JSON-RPC (all AIs)
+GET /                         Live status + rates + market data
+GET /rate?currency=USD        Live $KTA rate with quality score
+GET /rate/batch?currencies=   Up to 20 currencies in one call (NEW)
+GET /rate/history?currency=   Historical rates for accounting (NEW)
+GET /calculate                Payment calculator — exact KTA + fees (NEW)
+GET /quote                    FX rate lock up to 300 seconds (NEW)
+GET /compare?from=swift       Payment rail comparison
+GET /whale/alerts             Whale detector — large $KTA movements
+GET /news/latest              Keeta news and market updates
+GET /rails                    All confirmed rails + blockchain anchors
+GET /status                   Live status page with SLA (NEW)
+GET /discover                 Full oracle introduction
+GET /identity                 Proof of Personality
+GET /stats                    Live oracle stats
+GET /onboard                  Wallet creation guide
+GET /donate                   Support the oracle
+GET /widget.js                Embed on any website
+GET /embed?currency=USD       iFrame rate widget
+GET /sse                      MCP SSE stream (Claude connector)
+POST /mcp                     MCP JSON-RPC (all AIs)
 GET /.well-known/agent.json   Agent identity
-GET /openapi.json         OpenAPI spec (ChatGPT)
-GET /heartbeat            Health check
-GET /terms                Terms of Service
-GET /privacy              Privacy Policy
-GET /legal                Legal declaration
+GET /openapi.json             OpenAPI spec (ChatGPT)
+GET /heartbeat                Health check
+GET /terms                    Terms of Service
+GET /privacy                  Privacy Policy
+GET /legal                    Legal declaration
 ```
 
 ---
@@ -172,11 +245,8 @@ GET /legal                Legal declaration
 
 ## Support this oracle
 
-Every $KTA helps keep it free and running.
-
 **[→ Donate at kta-oracle.vercel.app/donate](https://kta-oracle.vercel.app/donate)**
 
-Oracle wallet:
 ```
 keeta_aab4y4nd5ug4nnzjtp5fslfsrdv7pnxfbeexafwolqs4mgxrb2ppontfqb64tzi
 ```
@@ -202,4 +272,4 @@ Price information service. Never regulated in any jurisdiction.
 
 ---
 
-*KTA-Oracle · [Keeta Network](https://keeta.com) · [MCP Protocol](https://modelcontextprotocol.io) · [GitHub](https://github.com/Elemzir/KTA-Oracle)*
+*KTA-Oracle · [Keeta Network](https://keeta.com) · [MCP Protocol](https://modelcontextprotocol.io) · [GitHub](https://github.com/Elemzir/KTA-Oracle) · Last updated: April 2026*
