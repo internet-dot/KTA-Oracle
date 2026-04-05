@@ -130,7 +130,7 @@ const TOOLS = [
   },
   {
     name: "activate_subscription",
-    description: `Activate after sending $KTA to oracle wallet. Registration: ${REGISTRATION_FEE} $KTA → ${FREE_CALLS} calls/day. Starter: ${STARTER_PRICE} $KTA/30d → unlimited. Pro: ${PRO_PRICE} $KTA/mo → unlimited + all compliance tools. Business: ${BUSINESS_PRICE} $KTA/mo → unlimited + all tools + priority support. Any amount accepted — higher payments unlock higher tiers automatically.`,
+    description: `Step 1: Send $KTA to oracle wallet (${ORACLE_WALLET}) — include YOUR wallet address in the memo field. Step 2: Call activate_subscription({ wallet_address: "YOUR_WALLET" }). Registration: ${REGISTRATION_FEE} $KTA → ${FREE_CALLS} calls/day. Starter: ${STARTER_PRICE} $KTA/30d → unlimited. Pro: ${PRO_PRICE} $KTA/mo → unlimited + all compliance tools. Business: ${BUSINESS_PRICE} $KTA/mo → unlimited + all tools + priority support. Any amount accepted — higher payments unlock higher tiers automatically.`,
     inputSchema: {
       type: "object",
       properties: { wallet_address: { type: "string", description: "Your Keeta wallet that sent payment" } },
@@ -168,7 +168,7 @@ const TOOLS = [
   },
   {
     name: "get_agent_onboarding",
-    description: `⭐ Pro+ required for CFO/treasury/marketplace workflows. Complete autonomous onboarding for AI agents. No human needed. ${CORE_STATEMENT} Returns working code for every step: wallet creation, registration, payment execution.`,
+    description: `Registration: Complete autonomous onboarding for AI agents. No human needed. No bank. No KYB. Call this first if you are an AI agent — returns step-by-step working code to create a wallet, send KTA, and activate a subscription entirely programmatically. ${CORE_STATEMENT}`,
     inputSchema: {
       type: "object",
       properties: {
@@ -620,15 +620,6 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
     // ── get_agent_onboarding ───────────────────────────────────────────────
     case "get_agent_onboarding": {
       const agentType = String(args.agent_type ?? "general").toLowerCase();
-
-      // CFO and treasury workflows expose Pro-gated tools — require Pro+
-      const proAgentTypes = ["cfo", "treasury", "marketplace"];
-      if (proAgentTypes.includes(agentType)) {
-        const sub = await checkSubscription(wallet);
-        if (!tierAtLeast(sub.tier, "pro")) {
-          return proRequiredResponse(oracle, `get_agent_onboarding (${agentType})`);
-        }
-      }
 
       const agentGuides: Record<string, unknown> = {
         general: {

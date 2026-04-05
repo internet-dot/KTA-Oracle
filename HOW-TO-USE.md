@@ -141,11 +141,21 @@ curl https://kta-oracle.vercel.app/onboard
 ```
 
 #### `activate_subscription`
-Activate your subscription after sending $KTA to the oracle wallet. Any amount accepted — your tier is resolved automatically based on amount sent.
+**Step 1:** Send $KTA to the oracle wallet — include YOUR wallet address in the memo field.
+**Step 2:** Call `activate_subscription` with your wallet address. Tier is resolved automatically based on amount sent.
 ```bash
 curl -X POST https://kta-oracle.vercel.app/mcp \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"activate_subscription","arguments":{"wallet_address":"keeta_yourwallet"}},"id":1}'
+```
+
+#### `get_agent_onboarding`
+**AI agents: call this first.** Complete autonomous onboarding — returns step-by-step working code to create a wallet, send KTA, and activate a subscription with zero human involvement.
+```bash
+curl -X POST https://kta-oracle.vercel.app/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"get_agent_onboarding","arguments":{"agent_type":"general"}},"id":1}'
+# Agent types: general, cfo, ecommerce, payroll, treasury, marketplace
 ```
 
 #### `get_legal_rights`
@@ -219,15 +229,6 @@ curl -X POST https://kta-oracle.vercel.app/mcp \
 curl "https://kta-oracle.vercel.app/compliance?region=SE&section=aml"
 ```
 
-#### `get_agent_onboarding`
-Complete autonomous onboarding guide for AI agents and CFOs. Returns tool workflows and working code.
-```bash
-curl -X POST https://kta-oracle.vercel.app/mcp \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"get_agent_onboarding","arguments":{"agent_type":"cfo"}},"id":1}'
-# Agent types: general, cfo, ecommerce, payroll, treasury, marketplace
-```
-
 ---
 
 ### Business Tier (300 $KTA / month — all tools + priority support)
@@ -296,14 +297,14 @@ curl -X POST https://kta-oracle.vercel.app/mcp \
 
 **AI agent — autonomous payments**
 ```bash
-# Full autonomous workflow
+# Full autonomous workflow (no human needed)
 POST /mcp
-# get_oracle_info           → discover capabilities
+# get_agent_onboarding      → START HERE: wallet creation + payment + activation code
+# get_oracle_info           → discover capabilities + pricing
 # get_kta_rate(USD)         → check live rate
 # compare_payment_rails     → justify savings
-# get_exchange_instructions → exact execution plan + SDK code
-# activate_subscription     → unlock full access
-# get_agent_onboarding      → complete setup guide
+# get_exchange_instructions → exact execution plan + SDK code (Starter+)
+# activate_subscription     → unlock full access after sending KTA
 ```
 
 ---

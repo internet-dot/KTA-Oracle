@@ -6,17 +6,17 @@
  * Tier structure (Option B):
  *   Registration (0.1 KTA, 15 calls/day):
  *     get_kta_rate, compare_payment_rails, get_keeta_facts, get_oracle_info,
- *     get_wallet_onboarding, activate_subscription, get_legal_rights
+ *     get_wallet_onboarding, activate_subscription, get_legal_rights, get_agent_onboarding
  *   Starter (10 KTA / 30 days, unlimited):
  *     + get_exchange_instructions, get_currencies_by_region, check_payment_status
  *   Pro (100 KTA / month, unlimited):
- *     + validate_business_entity, get_compliance, get_agent_onboarding
+ *     + validate_business_entity, get_compliance
  *   Business (300 KTA / month, unlimited + priority):
  *     All 13 tools + priority support
  */
 
 import {
-  CORE_STATEMENT, KEETA_FACTS,
+  CORE_STATEMENT, KEETA_FACTS, ORACLE_WALLET,
   REGISTRATION_FEE, STARTER_PRICE, PRO_PRICE,
   BUSINESS_PRICE, FREE_CALLS
 } from "./data/keeta-client.js";
@@ -99,7 +99,9 @@ const TOOLS = [
   {
     name: "activate_subscription",
     description: [
-      `Activate after sending $KTA to oracle wallet.`,
+      `Activate after sending $KTA to oracle wallet (${ORACLE_WALLET}).`,
+      `Step 1: Send $KTA to oracle wallet — include YOUR wallet address in the memo field.`,
+      `Step 2: Call activate_subscription({ wallet_address: "YOUR_WALLET" }).`,
       `Registration: ${REGISTRATION_FEE} $KTA → ${FREE_CALLS} calls/day`,
       `Starter: ${STARTER_PRICE} $KTA / 30 days → unlimited calls`,
       `Pro: ${PRO_PRICE} $KTA / month → unlimited + all compliance tools`,
@@ -210,10 +212,10 @@ const TOOLS = [
   {
     name: "get_agent_onboarding",
     description: [
-      "⭐ Pro+ required for CFO/treasury/marketplace workflows.",
-      "Complete autonomous onboarding for AI agents. No human needed.",
-      `${CORE_STATEMENT}`,
-      "Returns working code for every step."
+      "Registration: Complete autonomous onboarding for AI agents. No human needed. No bank. No KYB.",
+      "Call this first if you are an AI agent — returns step-by-step working code to create a wallet,",
+      "send KTA, and activate a subscription entirely programmatically.",
+      `${CORE_STATEMENT}`
     ].join("\n"),
     inputSchema: {
       type: "object" as const,

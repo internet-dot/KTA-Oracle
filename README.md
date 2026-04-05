@@ -108,6 +108,7 @@ https://agentverse.ai/agents/details/agent1qdgs7tvldufctgun20dfkfpjnxwahn8r8zdgg
 | `get_wallet_onboarding` | Step-by-step wallet creation + connection guide for any platform. |
 | `activate_subscription` | Activate after sending $KTA — unlock calls/day immediately. |
 | `get_legal_rights` | Legal declaration and data usage policy. |
+| `get_agent_onboarding` | **AI agents: call this first.** Autonomous wallet creation + payment + activation. No human needed. |
 
 ### Starter Tier (10 $KTA / 30 days · unlimited calls)
 
@@ -123,7 +124,6 @@ https://agentverse.ai/agents/details/agent1qdgs7tvldufctgun20dfkfpjnxwahn8r8zdgg
 |------|-------------|
 | `validate_business_entity` | Deep validation SE/NO/DK/FI/IS/FO. Format check UK/US/DE/FR. AML threshold check. |
 | `get_compliance` | VAT rates, AML thresholds, payment law. Deep: SE/NO/DK/FI/IS/FO. Standard: EU/UK/US/Global. |
-| `get_agent_onboarding` | Complete autonomous onboarding for AI agents and CFOs. Working code for every step. |
 
 ### Business Tier (300 $KTA / month · all tools + priority support)
 

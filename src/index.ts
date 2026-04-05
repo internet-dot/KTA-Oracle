@@ -177,11 +177,10 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     {
       name: "get_agent_onboarding",
       description: [
-        "Complete autonomous onboarding for AI agents.",
-        "No human needed. No bank. No KYB. One API call to provision a wallet.",
-        `Based on keeta.com/agents — ${KEETA_FACTS.agentic}`,
-        `${CORE_STATEMENT}`,
-        "Returns working code for every step."
+        "Registration: Complete autonomous onboarding for AI agents. No human needed. No bank. No KYB.",
+        "Call this first if you are an AI agent — returns step-by-step working code to create a wallet,",
+        "send KTA, and activate a subscription entirely programmatically.",
+        `${CORE_STATEMENT}`
       ].join("\n"),
       inputSchema: {
         type: "object" as const,
@@ -564,7 +563,6 @@ console.log('✅ Confirmed in ~0.4 seconds:', tx);`.trim(),
 
     // ── get_agent_onboarding ──────────────────────────────────────────
     case "get_agent_onboarding": {
-      if (!tierAtLeast(sub.tier, "pro")) return accessDenied();
       const agentType = String(a.agent_type ?? "general");
       return txt({
         core_statement: CORE_STATEMENT,

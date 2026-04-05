@@ -17,7 +17,7 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
       {name:"check_payment_status",tier:"starter",description:"Verify Keeta transaction. 0.4s finality. Atomic."},
       {name:"validate_business_entity",tier:"pro",description:"Deep validation SE/NO/DK/FI/IS/FO. Format check UK/US/DE/FR."},
       {name:"get_compliance",tier:"pro",description:"VAT, AML, law. Deep for SE/NO/DK/FI/IS/FO. Standard for EU/UK/US/GLOBAL."},
-      {name:"get_agent_onboarding",tier:"pro",description:"Autonomous wallet creation + registration. Working code."}
+      {name:"get_agent_onboarding",tier:"registration",description:"AI agent autonomous onboarding. Call this first — wallet creation + payment + activation code. No human needed."}
     ],
     http_endpoints:[
       {path:"/rate",desc:"Live $KTA rate + quality score",auth:"free preview (3 calls) then registration"},
