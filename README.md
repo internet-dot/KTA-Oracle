@@ -67,7 +67,7 @@ https://kta-oracle.vercel.app/openapi.json
 ### Gemini / Grok / Any AI
 ```bash
 curl https://kta-oracle.vercel.app/rate?currency=USD
-curl "https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd"
+curl https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd
 curl https://kta-oracle.vercel.app/whale/alerts
 curl https://kta-oracle.vercel.app/news/latest
 ```
@@ -191,7 +191,7 @@ keeta_aab4y4nd5ug4nnzjtp5fslfsrdv7pnxfbeexafwolqs4mgxrb2ppontfqb64tzi
 | [mcp.so](https://mcp.so/server/KTA-Oracle) | ✅ Listed |
 | [Glama](https://glama.ai/mcp/servers/Elemzir/KTA-Oracle) | ✅ Live |
 | [PulseMCP](https://pulsemcp.com) | ✅ Submitted |
-| [Agentverse](https://agentverse.ai/agents/kta-oracle) | ✅ Live |
+| [Agentverse](https://agentverse.ai/agents/details/agent1qdgs7tvldufctgun20dfkfpjnxwahn8r8zdggp8zjjmw3tpg57alcflxyu4/profile) | ✅ Live |
 
 ---
 
