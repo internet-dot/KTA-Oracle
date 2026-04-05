@@ -194,9 +194,13 @@ Full data: kta-oracle.vercel.app/rails?type=blockchain
 | Free preview | 0 $KTA | 3 calls | Try before you register |
 | Registration | 0.1 $KTA one-time | 10/day | All currencies + calculator |
 | Starter | 0.5 $KTA / 30 days | 50/day | + compliance + history |
-| Pro | 5 $KTA / month | Unlimited | + real-time whale alerts + batch |
+| Pro | 5 $KTA / month | Unlimited | + real-time whale alerts + SLA |
+| Business | 20 $KTA / month | Unlimited | + webhooks + batch priority + SLA contract |
+| Enterprise | 100 $KTA / month | Unlimited | + dedicated support + custom contract |
 
-**SLA: 99.9% uptime for Pro subscribers. Rate data refreshed every 60 seconds.**
+**SLA: 99.9% uptime for Pro and above. Rate data refreshed every 60 seconds.**
+
+Business and Enterprise inquiries: [@Elemzir on X](https://x.com/Elemzir)
 
 ---
 

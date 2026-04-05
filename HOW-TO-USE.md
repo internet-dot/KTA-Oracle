@@ -296,6 +296,10 @@ Full guide: https://kta-oracle.vercel.app/onboard
 | Registration | 0.1 $KTA one-time | 10 | All currencies, calculator, batch |
 | Starter | 0.5 $KTA / 30 days | 50 | + compliance, history, entity validation |
 | Pro | 5 $KTA / month | Unlimited | + real-time whale alerts, SLA guarantee |
+| Business | 20 $KTA / month | Unlimited | + webhooks + batch priority + SLA contract |
+| Enterprise | 100 $KTA / month | Unlimited | + dedicated support + custom contract |
+
+Business and Enterprise: contact [@Elemzir on X](https://x.com/Elemzir)
 
 ---
 
