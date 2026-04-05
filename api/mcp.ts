@@ -130,7 +130,7 @@ const TOOLS = [
   },
   {
     name: "activate_subscription",
-    description: `Activate after sending $KTA to oracle wallet. Registration: ${REGISTRATION_FEE} $KTA → ${FREE_CALLS} calls/day. Starter: ${STARTER_PRICE} $KTA/30d → unlimited. Pro: ${PRO_PRICE} $KTA/mo → unlimited + all compliance tools. Business: ${BUSINESS_PRICE} $KTA/mo → unlimited + all tools + priority support. Payments above the Business plan price (300 $KTA) require manual review.`,
+    description: `Activate after sending $KTA to oracle wallet. Registration: ${REGISTRATION_FEE} $KTA → ${FREE_CALLS} calls/day. Starter: ${STARTER_PRICE} $KTA/30d → unlimited. Pro: ${PRO_PRICE} $KTA/mo → unlimited + all compliance tools. Business: ${BUSINESS_PRICE} $KTA/mo → unlimited + all tools + priority support. Any amount accepted — higher payments unlock higher tiers automatically.`,
     inputSchema: {
       type: "object",
       properties: { wallet_address: { type: "string", description: "Your Keeta wallet that sent payment" } },

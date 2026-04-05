@@ -104,7 +104,7 @@ const TOOLS = [
       `Starter: ${STARTER_PRICE} $KTA / 30 days → unlimited calls`,
       `Pro: ${PRO_PRICE} $KTA / month → unlimited + all compliance tools`,
       `Business: ${BUSINESS_PRICE} $KTA / month → unlimited + all tools + priority support`,
-      `Payments above the Business plan price (300 $KTA) require manual review — contact @Elemzir on X.`
+      `Any amount accepted — higher payments unlock higher tiers automatically.`
     ].join("\n"),
     inputSchema: {
       type: "object" as const,

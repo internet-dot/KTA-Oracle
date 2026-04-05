@@ -141,7 +141,7 @@ curl https://kta-oracle.vercel.app/onboard
 ```
 
 #### `activate_subscription`
-Activate your subscription after sending $KTA to the oracle wallet. Payments above the Business plan price (300 $KTA) require manual review.
+Activate your subscription after sending $KTA to the oracle wallet. Any amount accepted — your tier is resolved automatically based on amount sent.
 ```bash
 curl -X POST https://kta-oracle.vercel.app/mcp \
   -H "Content-Type: application/json" \
@@ -375,7 +375,7 @@ Full guide: https://kta-oracle.vercel.app/onboard
 
 Send to the oracle wallet with your wallet address in the memo, then call `activate_subscription(your_wallet_address)`.
 
-> Payments above **300 $KTA** (the Business plan price) are held for manual review — contact [@Elemzir on X](https://x.com/Elemzir). This does not affect donations.
+> Any amount is accepted — your tier is resolved automatically based on how much you send. Higher amounts always unlock higher tiers.
 
 ---
 

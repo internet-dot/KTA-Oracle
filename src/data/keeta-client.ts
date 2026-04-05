@@ -97,8 +97,6 @@ export const REGISTRATION_FEE  = 0.1;
 export const STARTER_PRICE     = 10.0;
 export const PRO_PRICE         = 100.0;
 export const BUSINESS_PRICE    = 300.0;
-export const MAX_PAYMENT_CAP   = 300.0;  // matches Business tier ceiling
-export const PENDING_THRESHOLD = 300; // above Business price → pending manual review
 export const CERT_VALIDITY_MS  = 30 * 24 * 60 * 60 * 1000;
 export const FREE_CALLS        = 15;
 export const IP_LIMIT          = 10;
@@ -485,7 +483,7 @@ function getKeetaClient() {
 }
 
 export async function activateSubscription(agentWallet: string): Promise<{
-  success: boolean; pending?: boolean; tier?: string; message: string; expiresAt?: string; callsPerDay?: number | "unlimited";
+  success: boolean; tier?: string; message: string; expiresAt?: string; callsPerDay?: number | "unlimited";
 }> {
   try {
     const { client } = getKeetaClient();
@@ -510,22 +508,11 @@ export async function activateSubscription(agentWallet: string): Promise<{
 
     if (!found) return { success:false, message:`No payment found from ${agentWallet}. Send ${REGISTRATION_FEE} $KTA (registration), ${STARTER_PRICE} $KTA (Starter), ${PRO_PRICE} $KTA (Pro), or ${BUSINESS_PRICE} $KTA (Business) to ${getOracleWalletAddress()} with your wallet in memo.` };
 
-    // ── Pending review for extreme amounts ──
-    if (amount > PENDING_THRESHOLD) {
-      return {
-        success: false,
-        pending: true,
-        message: `Payment of ${amount.toFixed(2)} $KTA exceeds the Business plan price (${BUSINESS_PRICE} $KTA). Contact @Elemzir on X for manual activation. Your payment is safe — no action required on your end.`
-      };
-    }
-
-    const cappedAmount = Math.min(amount, MAX_PAYMENT_CAP);
-
-    // ── Paid tier resolution ──
-    if (cappedAmount >= STARTER_PRICE) {
+    // ── Tier resolution (any amount ≥ 0.1 KTA qualifies) ──
+    if (amount >= STARTER_PRICE) {
       const tier: "starter" | "pro" | "business" =
-        cappedAmount >= BUSINESS_PRICE ? "business" :
-        cappedAmount >= PRO_PRICE      ? "pro"      : "starter";
+        amount >= BUSINESS_PRICE ? "business" :
+        amount >= PRO_PRICE      ? "pro"      : "starter";
 
       const expiresAt = Date.now() + CERT_VALIDITY_MS;
       const subRecord: SubRecord = { tier, expiresAt, callCount:0, lastSeen:Date.now(), registeredAt:Date.now() };
@@ -571,7 +558,7 @@ export async function activateSubscription(agentWallet: string): Promise<{
       };
     }
 
-    if (cappedAmount >= REGISTRATION_FEE) {
+    if (amount >= REGISTRATION_FEE) {
       await registerWallet(agentWallet);
       return { success:true, tier:"registration", message:`✅ Registered. ${FREE_CALLS} free calls/day. Registration persists through any restart. Upgrade: ${STARTER_PRICE} $KTA Starter | ${PRO_PRICE} $KTA Pro | ${BUSINESS_PRICE} $KTA Business.`, callsPerDay:FREE_CALLS };
     }
