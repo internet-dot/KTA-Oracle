@@ -27,8 +27,9 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
       step2:"Put YOUR wallet address in the transaction memo",
       step3:"Call MCP tool: activate_subscription(your_wallet_address)",
       step4:"Access granted in seconds. No human on either side. Ever.",
-      starter:`0.5 $KTA → 50 calls/day for 30 days`,
-      pro:`5 $KTA/month → unlimited`
+      starter:`10 $KTA / 30 days → unlimited calls`,
+      pro:`100 $KTA / month → unlimited + all compliance tools`,
+      business:`300 $KTA / month → unlimited + all tools + priority support`
     },
     connect:{
       mcp_config:{mcpServers:{"KTA-Oracle":{command:"node",args:["/path/to/dist/index.js"],env:{KEETA_SEED:"your_seed"}}}},

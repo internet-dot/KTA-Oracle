@@ -94,16 +94,16 @@ export const KEETA_FACTS = {
 // ── PRICING ──────────────────────────────────────────────────────────────
 
 export const REGISTRATION_FEE  = 0.1;
-export const STARTER_PRICE     = 0.5;
-export const PRO_PRICE         = 5.0;
-export const BUSINESS_PRICE    = 20.0;
-export const ENTERPRISE_PRICE  = 100.0;
-export const MAX_PAYMENT_CAP   = 100.0;  // raised: was 10.0, Enterprise sends 100 KTA
+export const STARTER_PRICE     = 10.0;
+export const PRO_PRICE         = 100.0;
+export const BUSINESS_PRICE    = 300.0;
+export const MAX_PAYMENT_CAP   = 300.0;  // matches Business tier ceiling
+export const PENDING_THRESHOLD = 300; // above Business price → pending manual review
 export const CERT_VALIDITY_MS  = 30 * 24 * 60 * 60 * 1000;
-export const FREE_CALLS        = 10;
+export const FREE_CALLS        = 15;
 export const IP_LIMIT          = 10;
 const SECONDS_IN_DAY           = 86400;
-const FREE_PREVIEW_CALLS       = 3;   // No wallet needed — try before you register
+const FREE_PREVIEW_CALLS       = 5;   // No wallet needed — try before you register
 
 // ── ORACLE IDENTITY ─────────────────────────────────────────────────────────
 
@@ -304,7 +304,7 @@ export function detectInjection(input: string): boolean {
 
 // ── SUBSCRIPTION MANAGEMENT ──────────────────────────────────────────────────────
 interface SubRecord {
-  tier: "starter" | "pro" | "business" | "enterprise";
+  tier: "starter" | "pro" | "business";
   expiresAt: number;
   callCount: number;
   lastSeen: number;
@@ -363,7 +363,7 @@ export function getServerUptimeHours(): number {
 
 export interface SubStatus {
   hasAccess: boolean;
-  tier: "unregistered" | "free" | "starter" | "pro" | "business" | "enterprise";
+  tier: "unregistered" | "free" | "starter" | "pro" | "business";
   callsRemainingToday: number | "unlimited";
   resetInMinutes?: number;
   expiresAt?: string;
@@ -406,7 +406,7 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
   let ip_ = memIp.get(ip) ?? { count: 0, resetAt: midnight };
   if (ip_.resetAt < now) ip_ = { count: 0, resetAt: midnight };
   if (ip_.count >= IP_LIMIT) {
-    return { hasAccess:false, tier:"free", callsRemainingToday:0, resetInMinutes:resetMins(), upgradeMessage:`IP limit reached. Send ${STARTER_PRICE} $KTA to ${oracle} (your wallet in memo) then call activate_subscription.`, registrationRequired:false };
+    return { hasAccess:false, tier:"free", callsRemainingToday:0, resetInMinutes:resetMins(), upgradeMessage:`IP limit reached. Register with ${REGISTRATION_FEE} $KTA or upgrade to Starter (${STARTER_PRICE} $KTA) at ${oracle} then call activate_subscription.`, registrationRequired:false };
   }
 
   // ── Free preview tier ──
@@ -425,8 +425,8 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
         tier: "free" as const,
         callsRemainingToday: FREE_PREVIEW_CALLS - pCount - 1,
         upgradeMessage: pCount >= FREE_PREVIEW_CALLS - 1
-          ? `Last free call! Create a Keeta wallet at wallet.keeta.com and register with ${REGISTRATION_FEE} $KTA to continue. Full guide: https://kta-oracle.vercel.app/onboard`
-          : `Free preview: ${FREE_PREVIEW_CALLS - pCount - 1} calls left. No wallet needed yet. Enjoying it? Register at https://kta-oracle.vercel.app/onboard`,
+          ? `Last free call! Create a Keeta wallet at wallet.keeta.com and register with ${REGISTRATION_FEE} $KTA to get ${FREE_CALLS} calls/day. Guide: https://kta-oracle.vercel.app/onboard`
+          : `Free preview: ${FREE_PREVIEW_CALLS - pCount - 1} calls left. No wallet needed yet. Register at https://kta-oracle.vercel.app/onboard`,
         registrationRequired: false,
         sessionContext: `Free preview (${pCount + 1}/${FREE_PREVIEW_CALLS})`
       };
@@ -447,7 +447,7 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
   if (wc.resetAt < now) wc = { count: 0, resetAt: midnight };
   const remaining = FREE_CALLS - wc.count;
   if (remaining <= 0) {
-    return { hasAccess:false, tier:"free", callsRemainingToday:0, resetInMinutes:resetMins(), upgradeMessage:`Free tier exhausted. Send ${STARTER_PRICE} $KTA (Starter) or ${PRO_PRICE} $KTA (Pro) to ${oracle} with your wallet in memo.`, registrationRequired:false };
+    return { hasAccess:false, tier:"free", callsRemainingToday:0, resetInMinutes:resetMins(), upgradeMessage:`Daily limit reached. Upgrade: ${STARTER_PRICE} $KTA (Starter) | ${PRO_PRICE} $KTA (Pro) | ${BUSINESS_PRICE} $KTA (Business) → send to ${oracle} with your wallet in memo.`, registrationRequired:false };
   }
 
   wc.count++; memCalls.set(wallet, wc);
@@ -460,7 +460,7 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
     hasAccess: true, tier: "free",
     callsRemainingToday: remaining - 1,
     resetInMinutes: remaining <= 3 ? resetMins() : undefined,
-    upgradeMessage: remaining <= 3 ? `⚠️ ${remaining - 1} free calls left today. Upgrade: send ${STARTER_PRICE} $KTA to ${oracle}.` : null,
+    upgradeMessage: remaining <= 3 ? `⚠️ ${remaining - 1} free calls left today. Upgrade: ${STARTER_PRICE} $KTA (Starter) or ${PRO_PRICE} $KTA (Pro) → send to ${oracle}.` : null,
     registrationRequired: false
   };
 }
@@ -508,16 +508,24 @@ export async function activateSubscription(agentWallet: string): Promise<{
       if (found) break;
     }
 
-    if (!found) return { success:false, message:`No payment found from ${agentWallet}. Send ${REGISTRATION_FEE} $KTA (registration), ${STARTER_PRICE} $KTA (Starter), ${PRO_PRICE} $KTA (Pro), ${BUSINESS_PRICE} $KTA (Business), or ${ENTERPRISE_PRICE} $KTA (Enterprise) to ${getOracleWalletAddress()} with your wallet in memo.` };
+    if (!found) return { success:false, message:`No payment found from ${agentWallet}. Send ${REGISTRATION_FEE} $KTA (registration), ${STARTER_PRICE} $KTA (Starter), ${PRO_PRICE} $KTA (Pro), or ${BUSINESS_PRICE} $KTA (Business) to ${getOracleWalletAddress()} with your wallet in memo.` };
+
+    // ── Pending review for extreme amounts ──
+    if (amount > PENDING_THRESHOLD) {
+      return {
+        success: false,
+        pending: true,
+        message: `Payment of ${amount.toFixed(2)} $KTA exceeds the Business plan price (${BUSINESS_PRICE} $KTA). Contact @Elemzir on X for manual activation. Your payment is safe — no action required on your end.`
+      };
+    }
 
     const cappedAmount = Math.min(amount, MAX_PAYMENT_CAP);
 
     // ── Paid tier resolution ──
     if (cappedAmount >= STARTER_PRICE) {
-      const tier: "starter" | "pro" | "business" | "enterprise" =
-        cappedAmount >= ENTERPRISE_PRICE ? "enterprise" :
-        cappedAmount >= BUSINESS_PRICE   ? "business"   :
-        cappedAmount >= PRO_PRICE        ? "pro"        : "starter";
+      const tier: "starter" | "pro" | "business" =
+        cappedAmount >= BUSINESS_PRICE ? "business" :
+        cappedAmount >= PRO_PRICE      ? "pro"      : "starter";
 
       const expiresAt = Date.now() + CERT_VALIDITY_MS;
       const subRecord: SubRecord = { tier, expiresAt, callCount:0, lastSeen:Date.now(), registeredAt:Date.now() };
@@ -530,10 +538,9 @@ export async function activateSubscription(agentWallet: string): Promise<{
 
       const callsPerDay: "unlimited" = "unlimited";
       const tierMsg: Record<string, string> = {
-        starter:    "50 calls/day.",
-        pro:        "Unlimited calls.",
-        business:   "Unlimited calls + priority support.",
-        enterprise: "Unlimited calls + SLA + dedicated support."
+        starter:  "Unlimited calls + compliance tools unlocked.",
+        pro:      "Unlimited calls + all tools unlocked.",
+        business: "Unlimited calls + all tools + priority support."
       };
 
       // Certificate on-chain
@@ -566,7 +573,7 @@ export async function activateSubscription(agentWallet: string): Promise<{
 
     if (cappedAmount >= REGISTRATION_FEE) {
       await registerWallet(agentWallet);
-      return { success:true, tier:"registration", message:`✅ Registered. ${FREE_CALLS} free calls/day. Registration persists through any restart. Upgrade: ${STARTER_PRICE} $KTA Starter | ${PRO_PRICE} $KTA Pro | ${BUSINESS_PRICE} $KTA Business | ${ENTERPRISE_PRICE} $KTA Enterprise.`, callsPerDay:FREE_CALLS };
+      return { success:true, tier:"registration", message:`✅ Registered. ${FREE_CALLS} free calls/day. Registration persists through any restart. Upgrade: ${STARTER_PRICE} $KTA Starter | ${PRO_PRICE} $KTA Pro | ${BUSINESS_PRICE} $KTA Business.`, callsPerDay:FREE_CALLS };
     }
 
     return { success:false, message:`Payment ${amount} $KTA below minimum (${REGISTRATION_FEE} $KTA).` };

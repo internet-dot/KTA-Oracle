@@ -75,7 +75,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     },
     upgrade: wallet === "anonymous" ? {
       message: "Pro subscribers get real-time whale alerts",
-      pro_price: "5 $KTA / month",
+      pro_price: "100 $KTA / month",
       oracle_wallet: ORACLE_WALLET,
       onboard: "https://kta-oracle.vercel.app/onboard"
     } : null,

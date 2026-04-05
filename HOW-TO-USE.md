@@ -86,12 +86,11 @@ Understands plain English: "What is KTA in USD?" / "Compare SWIFT vs Keeta"
 
 ## MCP Tools — Complete Reference
 
-### Free Tier
+### Registration Tier (0.1 $KTA · 15 calls/day)
 
 #### `get_kta_rate`
 Live $KTA exchange rate for any of 55+ currencies. Returns rate, quality score, recommendation, fee example.
 ```bash
-# MCP call
 curl -X POST https://kta-oracle.vercel.app/mcp \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"get_kta_rate","arguments":{"currency":"USD"}},"id":1}'
@@ -99,17 +98,6 @@ curl -X POST https://kta-oracle.vercel.app/mcp \
 # REST equivalent
 curl https://kta-oracle.vercel.app/rate?currency=USD
 curl https://kta-oracle.vercel.app/rate?currency=ALL    # All 55+ currencies
-```
-
-#### `get_exchange_instructions`
-Complete payment calculator. Returns exact KTA needed, fee in fiat, all routes ranked, production SDK code, AML flags.
-```bash
-curl -X POST https://kta-oracle.vercel.app/mcp \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"get_exchange_instructions","arguments":{"amount":10000,"currency":"USD"}},"id":1}'
-
-# REST equivalent
-curl "https://kta-oracle.vercel.app/calculate?amount=10000&from=USD&to=SEK"
 ```
 
 #### `compare_payment_rails`
@@ -122,23 +110,6 @@ curl -X POST https://kta-oracle.vercel.app/mcp \
 # REST equivalent
 curl "https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd"
 curl "https://kta-oracle.vercel.app/compare?from=all&amount=50000&currency=usd"
-```
-
-#### `get_currencies_by_region`
-Browse all 55+ supported currencies organized by world region.
-```bash
-curl -X POST https://kta-oracle.vercel.app/mcp \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"get_currencies_by_region","arguments":{"region":"Europe"}},"id":1}'
-# Regions: ALL, Americas, Europe, Asia Pacific, Middle East, Africa
-```
-
-#### `check_payment_status`
-Verify a Keeta transaction was confirmed on-chain. 0.4s finality — atomic, no rollback.
-```bash
-curl -X POST https://kta-oracle.vercel.app/mcp \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"check_payment_status","arguments":{"transaction_id":"tx_abc123"}},"id":1}'
 ```
 
 #### `get_keeta_facts`
@@ -170,7 +141,7 @@ curl https://kta-oracle.vercel.app/onboard
 ```
 
 #### `activate_subscription`
-Activate your subscription after sending $KTA to the oracle wallet.
+Activate your subscription after sending $KTA to the oracle wallet. Payments above the Business plan price (300 $KTA) require manual review.
 ```bash
 curl -X POST https://kta-oracle.vercel.app/mcp \
   -H "Content-Type: application/json" \
@@ -187,7 +158,39 @@ curl -X POST https://kta-oracle.vercel.app/mcp \
 
 ---
 
-### Starter Tier (0.5 $KTA / 30 days)
+### Starter Tier (10 $KTA / 30 days — unlimited calls)
+
+#### `get_exchange_instructions`
+Complete payment calculator. Returns exact KTA needed, fee in fiat, all routes ranked, production SDK code, AML flags.
+```bash
+curl -X POST https://kta-oracle.vercel.app/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"get_exchange_instructions","arguments":{"amount":10000,"currency":"USD"}},"id":1}'
+
+# REST equivalent
+curl "https://kta-oracle.vercel.app/calculate?amount=10000&from=USD&to=SEK"
+```
+
+#### `get_currencies_by_region`
+Browse all 55+ supported currencies organized by world region.
+```bash
+curl -X POST https://kta-oracle.vercel.app/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"get_currencies_by_region","arguments":{"region":"Europe"}},"id":1}'
+# Regions: ALL, Americas, Europe, Asia Pacific, Middle East, Africa
+```
+
+#### `check_payment_status`
+Verify a Keeta transaction was confirmed on-chain. 0.4s finality — atomic, no rollback.
+```bash
+curl -X POST https://kta-oracle.vercel.app/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"check_payment_status","arguments":{"transaction_id":"tx_abc123"}},"id":1}'
+```
+
+---
+
+### Pro Tier (100 $KTA / month — unlimited + all compliance tools)
 
 #### `validate_business_entity`
 Deep business number validation with AML threshold check.
@@ -224,6 +227,12 @@ curl -X POST https://kta-oracle.vercel.app/mcp \
   -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"get_agent_onboarding","arguments":{"agent_type":"cfo"}},"id":1}'
 # Agent types: general, cfo, ecommerce, payroll, treasury, marketplace
 ```
+
+---
+
+### Business Tier (300 $KTA / month — all tools + priority support)
+
+All 13 tools included. Same tool access as Pro plus priority support and direct line to [@Elemzir on X](https://x.com/Elemzir).
 
 ---
 
@@ -341,19 +350,32 @@ Response includes: `quote_id`, locked rate, `expires_at`, KTA needed, SDK code t
 
 ## Get Access
 
+### Registration (15 calls/day)
 ```
 Step 1: wallet.keeta.com — create free wallet (2 minutes)
 Step 2: Buy $KTA on Coinbase or Kraken
 Step 3: Send 0.1 $KTA to:
         keeta_aab4y4nd5ug4nnzjtp5fslfsrdv7pnxfbeexafwolqs4mgxrb2ppontfqb64tzi
 Step 4: Call activate_subscription(your_wallet_address)
-Step 5: Get 10 free calls/day instantly
+Step 5: Get 15 calls/day instantly
 
 Mobile deep link:
 keeta://pay?to=keeta_aab4y4nd5ug4nnzjtp5fslfsrdv7pnxfbeexafwolqs4mgxrb2ppontfqb64tzi&amount=0.1&memo=registration
 
 Full guide: https://kta-oracle.vercel.app/onboard
 ```
+
+### Upgrade to a paid tier (unlimited calls)
+
+| Tier | Send | Gets you |
+|------|------|----------|
+| Starter | 10 $KTA | Unlimited calls + calculator + currencies + payment status (30 days) |
+| Pro | 100 $KTA | Unlimited calls + all compliance tools (monthly) |
+| Business | 300 $KTA | All 13 tools + priority support (monthly) |
+
+Send to the oracle wallet with your wallet address in the memo, then call `activate_subscription(your_wallet_address)`.
+
+> Payments above **300 $KTA** (the Business plan price) are held for manual review — contact [@Elemzir on X](https://x.com/Elemzir). This does not affect donations.
 
 ---
 
@@ -362,7 +384,7 @@ Full guide: https://kta-oracle.vercel.app/onboard
 | Problem | Solution |
 |---------|----------|
 | Rate shows "fallback" | Normal — 4 sources tried. Retry in 60s. |
-| Access denied on compliance/validate | Requires Starter subscription (0.5 $KTA / 30 days). |
+| Access denied on compliance/validate | Requires Pro subscription (100 $KTA / month). |
 | Tool not found | Check spelling — all tool names are lowercase with underscores. |
 | Claude.ai connector fails | Use URL: `https://kta-oracle.vercel.app/mcp` (NOT `/sse`) |
 | Claude Desktop not connecting | Use URL: `https://kta-oracle.vercel.app/sse` (NOT `/mcp`) |

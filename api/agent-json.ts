@@ -12,9 +12,10 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
     pricing:{
       model:"pay-per-use",currency:"KTA",
       tiers:[
-        {name:"registration",price:0.1,unit:"one-time",calls_per_day:10},
-        {name:"starter",price:0.5,unit:"30-days",calls_per_day:50},
-        {name:"pro",price:5.0,unit:"monthly",calls_per_day:-1}
+        {name:"registration",price:0.1,unit:"one-time",calls_per_day:15},
+        {name:"starter",price:10.0,unit:"30-days",calls_per_day:-1},
+        {name:"pro",price:100.0,unit:"monthly",calls_per_day:-1},
+        {name:"business",price:300.0,unit:"monthly",calls_per_day:-1}
       ],
       payment_wallet:ORACLE_WALLET,
       instructions:"Send KTA to payment_wallet with your wallet address in memo. Call activate_subscription."

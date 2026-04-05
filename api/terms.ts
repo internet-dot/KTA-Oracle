@@ -16,8 +16,8 @@ We are not liable for decisions made based on this data.
 3. PAYMENT
 Access requires $KTA payment to oracle wallet.
 Payments on Keeta Network are irreversible.
-Registration: 0.1 $KTA. Starter: 0.5 $KTA / 30 days.
-Pro: 5 $KTA / month. No auto-renewal.
+Registration: 0.1 $KTA. Starter: 10 $KTA / 30 days.
+Pro: 100 $KTA / month. Business: 300 $KTA / month. No auto-renewal.
 
 4. ABUSE
 Multiple wallets to avoid payment, injection attempts, or

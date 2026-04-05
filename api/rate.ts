@@ -24,7 +24,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     disclaimer:"Indicative rate. Not financial advice.",
     full_analysis:"Connect via MCP for 30-day context, fee calculator, SDK code",
     oracle_wallet:ORACLE_WALLET,
-    pricing:"0.1 $KTA registration → 10 free calls/day | 0.5 $KTA Starter | 5 $KTA/month Pro",
+    pricing:"0.1 $KTA registration → 15 calls/day | 10 $KTA Starter | 100 $KTA/month Pro | 300 $KTA/month Business",
     timestamp:new Date().toISOString()
   });
 }

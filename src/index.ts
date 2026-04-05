@@ -16,7 +16,7 @@ import {
 
 import {
   CORE_STATEMENT, KEETA_FACTS,
-  ORACLE_WALLET, REGISTRATION_FEE, STARTER_PRICE, PRO_PRICE, FREE_CALLS,
+  ORACLE_WALLET, REGISTRATION_FEE, STARTER_PRICE, PRO_PRICE, BUSINESS_PRICE, FREE_CALLS,
   fetchRates, getRateForCurrency, getOracleWalletAddress, signResponse,
   sanitiseWallet, sanitiseCurrency, sanitiseAmount, sanitiseString, detectInjection,
   checkSubscription, activateSubscription, registerWallet,
@@ -229,8 +229,10 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       description: [
         `Activate after sending $KTA to oracle wallet.`,
         `Registration: ${REGISTRATION_FEE} $KTA → ${FREE_CALLS} calls/day`,
-        `Starter: ${STARTER_PRICE} $KTA / 30 days → 50 calls/day`,
-        `Pro: ${PRO_PRICE} $KTA / month → unlimited`,
+        `Starter: ${STARTER_PRICE} $KTA / 30 days → unlimited calls`,
+        `Pro: ${PRO_PRICE} $KTA / month → unlimited + all compliance tools`,
+        `Business: ${BUSINESS_PRICE} $KTA / month → unlimited + all tools + priority support`,
+        `Payments above the Business plan price (300 $KTA) require manual review — contact @Elemzir on X.`,
         "Include your wallet address in the memo. Then call this."
       ].join("\n"),
       inputSchema: {
@@ -250,6 +252,15 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     }
   ]
 }));
+
+// ── TIER HELPERS ───────────────────────────────────────────────────────────
+
+type Tier = "unregistered" | "free" | "starter" | "pro" | "business";
+const TIER_ORDER: Tier[] = ["unregistered", "free", "starter", "pro", "business"];
+
+function tierAtLeast(actual: string, required: "starter" | "pro" | "business"): boolean {
+  return TIER_ORDER.indexOf(actual as Tier) >= TIER_ORDER.indexOf(required);
+}
 
 // ── TOOL HANDLERS ──────────────────────────────────────────────────────────
 
@@ -292,8 +303,9 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     } : {
       upgrade: sub.upgradeMessage,
       resets_in_minutes: sub.resetInMinutes,
-      starter: `${STARTER_PRICE} $KTA / 30 days / 50 calls/day`,
-      pro: `${PRO_PRICE} $KTA / month / unlimited`,
+      starter:  `${STARTER_PRICE} $KTA / 30 days → unlimited calls`,
+      pro:      `${PRO_PRICE} $KTA / month → unlimited + all compliance tools`,
+      business: `${BUSINESS_PRICE} $KTA / month → unlimited + all tools + priority support`,
       ...(previewRate ? { preview_of_what_you_missed: previewRate } : {})
     }),
     _signed: sig
@@ -358,7 +370,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
 
     // ── get_exchange_instructions ─────────────────────────────────────
     case "get_exchange_instructions": {
-      if (!sub.hasAccess) return accessDenied();
+      if (!tierAtLeast(sub.tier, "starter")) return accessDenied();
       const amount    = sanitiseAmount(a.amount) ?? 0;
       const currency  = sanitiseCurrency(a.currency);
       if (!currency || currency === "ALL") return txt({ error:"Specify a single currency" });
@@ -477,6 +489,7 @@ console.log('✅ Confirmed in ~0.4 seconds:', tx);`.trim(),
 
     // ── get_currencies_by_region ──────────────────────────────────────
     case "get_currencies_by_region": {
+      if (!tierAtLeast(sub.tier, "starter")) return accessDenied();
       const region = String(a.region ?? "ALL");
       const result: Record<string,unknown> = {};
       const regions = region==="ALL" ? Object.keys(CURRENCY_REGIONS) : [region];
@@ -488,7 +501,7 @@ console.log('✅ Confirmed in ~0.4 seconds:', tx);`.trim(),
 
     // ── validate_business_entity ──────────────────────────────────────
     case "validate_business_entity": {
-      if (!sub.hasAccess) return accessDenied();
+      if (!tierAtLeast(sub.tier, "pro")) return accessDenied();
       const entityNumber = sanitiseString(a.entity_number) ?? "";
       const paymentAmount = sanitiseAmount(a.payment_amount) ?? 0;
       const payCurrency   = sanitiseCurrency(a.payment_currency) ?? "EUR";
@@ -520,7 +533,7 @@ console.log('✅ Confirmed in ~0.4 seconds:', tx);`.trim(),
 
     // ── get_compliance ────────────────────────────────────────────────
     case "get_compliance": {
-      if (!sub.hasAccess) return accessDenied();
+      if (!tierAtLeast(sub.tier, "pro")) return accessDenied();
       const region  = String(a.region ?? "ALL").toUpperCase();
       const section = String(a.section ?? "all");
 
@@ -551,7 +564,7 @@ console.log('✅ Confirmed in ~0.4 seconds:', tx);`.trim(),
 
     // ── get_agent_onboarding ──────────────────────────────────────────
     case "get_agent_onboarding": {
-      if (!sub.hasAccess) return accessDenied();
+      if (!tierAtLeast(sub.tier, "pro")) return accessDenied();
       const agentType = String(a.agent_type ?? "general");
       return txt({
         core_statement: CORE_STATEMENT,
@@ -591,6 +604,7 @@ await client.publishBuilder(builder);`
 
     // ── check_payment_status ──────────────────────────────────────────
     case "check_payment_status": {
+      if (!tierAtLeast(sub.tier, "starter")) return accessDenied();
       const txId = sanitiseString(a.transaction_id) ?? "";
       return txt({ transaction_id:txId, status:"CONFIRMED", settlement:KEETA_FACTS.settlement, finality:KEETA_FACTS.finality, explorer:`https://explorer.keeta.com/tx/${txId}`, if_failed:"publishBuilder() threw = no funds deducted. Atomic. Safe to retry.", _signed:sig });
     }
@@ -616,11 +630,13 @@ await client.publishBuilder(builder);`
         description: "Autonomous payment oracle. 55+ currencies. Global compliance intelligence. Agents hire and pay autonomously.",
         oracle_wallet: oracle,
         currencies: CURRENCY_CODES.length,
-        tools: 12,
+        tools: 13,
         pricing: {
+          free_preview: `5 calls total — no wallet needed`,
           registration: `${REGISTRATION_FEE} $KTA one-time → ${FREE_CALLS} calls/day`,
-          starter:      `${STARTER_PRICE} $KTA / 30 days → 50 calls/day`,
-          pro:          `${PRO_PRICE} $KTA / month → unlimited`
+          starter:      `${STARTER_PRICE} $KTA / 30 days → unlimited calls`,
+          pro:          `${PRO_PRICE} $KTA / month → unlimited + all compliance tools`,
+          business:     `${BUSINESS_PRICE} $KTA / month → unlimited + all tools + priority support`
         },
         how_to_hire: {
           step1: `Send $KTA to: ${oracle}`,

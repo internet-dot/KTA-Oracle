@@ -97,28 +97,37 @@ https://agentverse.ai/agents/details/agent1qdgs7tvldufctgun20dfkfpjnxwahn8r8zdgg
 
 ## MCP Tools (13 total)
 
-### Free Tier
+### Registration Tier (0.1 $KTA · 15 calls/day)
 
 | Tool | Description |
 |------|-------------|
 | `get_kta_rate` | Live $KTA rate for any of 55+ currencies. Quality score + recommendation. |
-| `get_exchange_instructions` | Exact KTA needed + fees in fiat + routes ranked + SDK code + AML flags. |
 | `compare_payment_rails` | Keeta vs SWIFT vs bank wire vs Stripe vs Visa — real fee numbers. |
-| `get_currencies_by_region` | Browse all 55+ currencies by world region. |
-| `check_payment_status` | Verify a Keeta transaction confirmed on-chain. |
 | `get_keeta_facts` | Everything about Keeta Network: 11.2M TPS, 400ms, Visa Direct. |
 | `get_oracle_info` | Oracle identity, pricing, capabilities, and connection guide. |
 | `get_wallet_onboarding` | Step-by-step wallet creation + connection guide for any platform. |
-| `activate_subscription` | Activate after sending $KTA — unlock free calls/day immediately. |
+| `activate_subscription` | Activate after sending $KTA — unlock calls/day immediately. |
 | `get_legal_rights` | Legal declaration and data usage policy. |
 
-### Starter Tier (0.5 $KTA / 30 days)
+### Starter Tier (10 $KTA / 30 days · unlimited calls)
+
+| Tool | Description |
+|------|-------------|
+| `get_exchange_instructions` | Exact KTA needed + fees in fiat + routes ranked + SDK code + AML flags. |
+| `get_currencies_by_region` | Browse all 55+ currencies by world region. |
+| `check_payment_status` | Verify a Keeta transaction confirmed on-chain. |
+
+### Pro Tier (100 $KTA / month · unlimited + compliance tools)
 
 | Tool | Description |
 |------|-------------|
 | `validate_business_entity` | Deep validation SE/NO/DK/FI/IS/FO. Format check UK/US/DE/FR. AML threshold check. |
 | `get_compliance` | VAT rates, AML thresholds, payment law. Deep: SE/NO/DK/FI/IS/FO. Standard: EU/UK/US/Global. |
 | `get_agent_onboarding` | Complete autonomous onboarding for AI agents and CFOs. Working code for every step. |
+
+### Business Tier (300 $KTA / month · all tools + priority support)
+
+All 13 tools included. Contact [@Elemzir on X](https://x.com/Elemzir).
 
 ---
 
@@ -216,12 +225,11 @@ CONNECTABLE VIA ANCHOR:
 
 | Tier | Price | Calls/day | Features |
 |------|-------|-----------|----------|
-| Free preview | Free | 3 total | Try before registering |
-| Registration | 0.1 $KTA one-time | 10 | All free-tier tools |
-| Starter | 0.5 $KTA / 30 days | 50 | + compliance + entity validation + agent onboarding |
-| Pro | 5 $KTA / month | Unlimited | + priority + 99.9% SLA |
-| Business | 20 $KTA / month | Unlimited | + webhooks + batch priority + SLA contract |
-| Enterprise | 100 $KTA / month | Unlimited | + dedicated support + custom contract |
+| Free preview | Free | 5 total | Try before registering — no wallet needed |
+| Registration | 0.1 $KTA one-time | 15/day | 7 core tools |
+| Starter | 10 $KTA / 30 days | Unlimited | + calculator + currencies + payment status |
+| Pro | 100 $KTA / month | Unlimited | + compliance + entity validation + agent onboarding |
+| Business | 300 $KTA / month | Unlimited | All 13 tools + priority support |
 
 **SLA: 99.9% uptime for Pro and above. Rate data refreshed every 60 seconds.**
 

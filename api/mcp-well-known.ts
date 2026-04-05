@@ -73,9 +73,11 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
       status:   "GET /status"
     },
     pricing: {
-      free_preview: "3 calls, no wallet needed",
-      registration: "0.1 $KTA one-time → 10 calls/day",
-      pro: "5 $KTA/month → unlimited + whale alerts"
+      free_preview: "5 calls, no wallet needed",
+      registration: "0.1 $KTA one-time → 15 calls/day",
+      starter: "10 $KTA / 30 days → unlimited calls",
+      pro: "100 $KTA / month → unlimited + all compliance tools",
+      business: "300 $KTA / month → unlimited + all tools + priority support"
     },
     oracle_wallet: "keeta_aab4y4nd5ug4nnzjtp5fslfsrdv7pnxfbeexafwolqs4mgxrb2ppontfqb64tzi",
     autonomous_payment: {

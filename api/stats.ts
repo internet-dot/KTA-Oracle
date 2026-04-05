@@ -8,7 +8,7 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
     operational: true,
     currencies_supported: 55,
     world_regions: 6,
-    tools_available: 12,
+    tools_available: 13,
     rate_sources: "CoinGecko → CoinPaprika → Coinbase → Kraken → KV auto-saved → env fallback",
     data_freshness: "Updated every 60 seconds. Fallback auto-updates on every successful fetch.",
     persistence: "Subscriptions, registrations, and rate history persist via Vercel KV. Cold starts do not affect paying subscribers.",

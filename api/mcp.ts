@@ -20,7 +20,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import {
   CORE_STATEMENT, KEETA_FACTS,
   ORACLE_WALLET, REGISTRATION_FEE, STARTER_PRICE, PRO_PRICE, FREE_CALLS,
-  BUSINESS_PRICE, ENTERPRISE_PRICE,
+  BUSINESS_PRICE,
   fetchRates, getRateForCurrency, getOracleWalletAddress,
   sanitiseWallet, sanitiseCurrency, sanitiseAmount, detectInjection,
   checkSubscription, activateSubscription,
@@ -30,11 +30,11 @@ import { CURRENCIES, CURRENCY_CODES, CURRENCY_REGIONS } from "../src/data/curren
 
 // ── TIER HELPERS ───────────────────────────────────────────────────────────
 
-type Tier = "unregistered" | "free" | "starter" | "pro" | "business" | "enterprise";
+type Tier = "unregistered" | "free" | "starter" | "pro" | "business";
 
 /** Returns true if the tier meets or exceeds the required minimum tier. */
-function tierAtLeast(actual: Tier, required: "starter" | "pro" | "business" | "enterprise"): boolean {
-  const ORDER: Tier[] = ["unregistered", "free", "starter", "pro", "business", "enterprise"];
+function tierAtLeast(actual: Tier, required: "starter" | "pro" | "business"): boolean {
+  const ORDER: Tier[] = ["unregistered", "free", "starter", "pro", "business"];
   return ORDER.indexOf(actual) >= ORDER.indexOf(required);
 }
 
@@ -55,7 +55,7 @@ const TOOLS = [
   },
   {
     name: "get_exchange_instructions",
-    description: `${CORE_STATEMENT} Complete payment calculator. Give it an amount and currency. Returns: exact KTA needed, fee in fiat, all routes ranked (Keeta native 0.4s 0.15% | Visa Direct | SWIFT), production SDK code, compliance flags for AML thresholds, savings vs SWIFT in actual currency.`,
+    description: `⭐ Starter+ required. ${CORE_STATEMENT} Complete payment calculator. Give it an amount and currency. Returns: exact KTA needed, fee in fiat, all routes ranked (Keeta native 0.4s 0.15% | Visa Direct | SWIFT), production SDK code, compliance flags for AML thresholds, savings vs SWIFT in actual currency.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -82,7 +82,7 @@ const TOOLS = [
   },
   {
     name: "get_currencies_by_region",
-    description: "Browse all 55+ supported $KTA currencies by world region: Americas, Europe, Asia Pacific, Middle East, Africa.",
+    description: "⭐ Starter+ required. Browse all 55+ supported $KTA currencies by world region: Americas, Europe, Asia Pacific, Middle East, Africa.",
     inputSchema: {
       type: "object",
       properties: {
@@ -93,7 +93,7 @@ const TOOLS = [
   },
   {
     name: "check_payment_status",
-    description: `Verify a Keeta transaction confirmed on-chain. ${KEETA_FACTS.settlement} finality — atomic, no rollback possible.`,
+    description: `⭐ Starter+ required. Verify a Keeta transaction confirmed on-chain. ${KEETA_FACTS.settlement} finality — atomic, no rollback possible.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -130,7 +130,7 @@ const TOOLS = [
   },
   {
     name: "activate_subscription",
-    description: `Activate after sending $KTA to oracle wallet. Registration: ${REGISTRATION_FEE} $KTA → ${FREE_CALLS} calls/day. Starter: ${STARTER_PRICE} $KTA/30d → unlimited calls. Pro: ${PRO_PRICE} $KTA/mo → unlimited. Business: ${BUSINESS_PRICE} $KTA/mo → unlimited+priority. Enterprise: ${ENTERPRISE_PRICE} $KTA/mo → SLA+dedicated.`,
+    description: `Activate after sending $KTA to oracle wallet. Registration: ${REGISTRATION_FEE} $KTA → ${FREE_CALLS} calls/day. Starter: ${STARTER_PRICE} $KTA/30d → unlimited. Pro: ${PRO_PRICE} $KTA/mo → unlimited + all compliance tools. Business: ${BUSINESS_PRICE} $KTA/mo → unlimited + all tools + priority support. Payments above the Business plan price (300 $KTA) require manual review.`,
     inputSchema: {
       type: "object",
       properties: { wallet_address: { type: "string", description: "Your Keeta wallet that sent payment" } },
@@ -140,7 +140,7 @@ const TOOLS = [
   // ── STARTER TIER ──────────────────────────────────────────────────────────
   {
     name: "validate_business_entity",
-    description: "⭐ Starter+ required. Validate business registration numbers globally. Deep validation: SE (Org nr) | NO | DK (CVR) | FI (Y-tunnus) | IS | FO. Format check: UK | US | DE | FR. Returns: valid/invalid, VAT ID, entity type, AML threshold, official lookup URL.",
+    description: "⭐ Pro+ required. Validate business registration numbers globally. Deep validation: SE (Org nr) | NO | DK (CVR) | FI (Y-tunnus) | IS | FO. Format check: UK | US | DE | FR. Returns: valid/invalid, VAT ID, entity type, AML threshold, official lookup URL.",
     inputSchema: {
       type: "object",
       properties: {
@@ -155,7 +155,7 @@ const TOOLS = [
   },
   {
     name: "get_compliance",
-    description: "⭐ Starter+ required for Nordic deep data. Regional compliance intelligence — VAT rates, AML thresholds, payment law. Deep: SE | NO | DK | FI | IS | FO. Standard: EU | UK | US | Global.",
+    description: "⭐ Pro+ required for Nordic deep data. Regional compliance intelligence — VAT rates, AML thresholds, payment law. Deep: SE | NO | DK | FI | IS | FO. Standard: EU | UK | US | Global.",
     inputSchema: {
       type: "object",
       properties: {
@@ -168,7 +168,7 @@ const TOOLS = [
   },
   {
     name: "get_agent_onboarding",
-    description: `Complete autonomous onboarding for AI agents and CFOs. No human needed. ${CORE_STATEMENT} Returns working code for every step: wallet creation, registration, payment execution.`,
+    description: `⭐ Pro+ required for CFO/treasury/marketplace workflows. Complete autonomous onboarding for AI agents. No human needed. ${CORE_STATEMENT} Returns working code for every step: wallet creation, registration, payment execution.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -202,12 +202,11 @@ function walletOnboarding(platform = "general", oracle: string): string {
     welcome: "Welcome to KTA-Oracle",
     core_statement: CORE_STATEMENT,
     what_you_get: {
-      free_preview:  `${FREE_CALLS} tools available without a wallet`,
+      free_preview:  `5 calls total — no wallet needed`,
       registered:    `${FREE_CALLS} free calls/day after ${REGISTRATION_FEE} $KTA registration`,
       starter:       `Unlimited calls for ${STARTER_PRICE} $KTA / 30 days`,
-      pro:           `Unlimited for ${PRO_PRICE} $KTA / month`,
-      business:      `Unlimited + priority for ${BUSINESS_PRICE} $KTA / month`,
-      enterprise:    `Unlimited + SLA for ${ENTERPRISE_PRICE} $KTA / month`
+      pro:           `Unlimited + all compliance tools for ${PRO_PRICE} $KTA / month`,
+      business:      `Unlimited + all tools + priority support for ${BUSINESS_PRICE} $KTA / month`
     },
     step1_create_wallet: {
       url: "https://wallet.keeta.com",
@@ -251,13 +250,28 @@ function starterRequiredResponse(oracle: string, toolName: string): string {
     access_denied: true,
     reason: `${toolName} requires a Starter subscription or higher.`,
     upgrade: {
-      starter:    `${STARTER_PRICE} $KTA / 30 days → unlimited calls + all tools`,
-      pro:        `${PRO_PRICE} $KTA / month → unlimited`,
-      business:   `${BUSINESS_PRICE} $KTA / month → unlimited + priority`,
-      enterprise: `${ENTERPRISE_PRICE} $KTA / month → SLA + dedicated`
+      starter:  `${STARTER_PRICE} $KTA / 30 days → unlimited calls`,
+      pro:      `${PRO_PRICE} $KTA / month → unlimited + all compliance tools`,
+      business: `${BUSINESS_PRICE} $KTA / month → unlimited + all tools + priority support`
     },
     how_to_upgrade: {
       step1: `Send ${STARTER_PRICE} $KTA (or more) to: ${oracle}`,
+      step2: "Include your wallet address in the memo",
+      step3: "Call activate_subscription(your_wallet_address)"
+    }
+  });
+}
+
+function proRequiredResponse(oracle: string, toolName: string): string {
+  return JSON.stringify({
+    access_denied: true,
+    reason: `${toolName} requires a Pro subscription or higher.`,
+    upgrade: {
+      pro:      `${PRO_PRICE} $KTA / month → unlimited + all compliance tools`,
+      business: `${BUSINESS_PRICE} $KTA / month → unlimited + all tools + priority support`
+    },
+    how_to_upgrade: {
+      step1: `Send ${PRO_PRICE} $KTA (or more) to: ${oracle}`,
       step2: "Include your wallet address in the memo",
       step3: "Call activate_subscription(your_wallet_address)"
     }
@@ -307,6 +321,8 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
 
     // ── get_exchange_instructions ─────────────────────────────────────────
     case "get_exchange_instructions": {
+      const sub = await checkSubscription(wallet);
+      if (!tierAtLeast(sub.tier, "starter")) return starterRequiredResponse(oracle, "get_exchange_instructions");
       const amount   = sanitiseAmount(args.amount) ?? 1000;
       const currency = sanitiseCurrency(args.currency) ?? "USD";
       const cache    = await fetchRates();
@@ -362,6 +378,8 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
 
     // ── get_currencies_by_region ──────────────────────────────────────────
     case "get_currencies_by_region": {
+      const subCur = await checkSubscription(wallet);
+      if (!tierAtLeast(subCur.tier, "starter")) return starterRequiredResponse(oracle, "get_currencies_by_region");
       const region = String(args.region ?? "ALL").trim();
       const cache  = await fetchRates();
       if (region === "ALL") {
@@ -382,6 +400,8 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
 
     // ── check_payment_status ──────────────────────────────────────────────
     case "check_payment_status": {
+      const subCps = await checkSubscription(wallet);
+      if (!tierAtLeast(subCps.tier, "starter")) return starterRequiredResponse(oracle, "check_payment_status");
       const txId = String(args.transaction_id ?? "").trim();
       if (!txId) return JSON.stringify({ error: "transaction_id is required" });
       return JSON.stringify({
@@ -410,11 +430,11 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
         name:"KTA-Oracle", core_statement:CORE_STATEMENT, oracle_wallet:oracle,
         currencies: CURRENCY_CODES.length, tools: TOOLS.length,
         pricing: {
-          registration:`${REGISTRATION_FEE} $KTA → ${FREE_CALLS} calls/day`,
-          starter:`${STARTER_PRICE} $KTA / 30d → unlimited calls`,
-          pro:`${PRO_PRICE} $KTA / mo → unlimited`,
-          business:`${BUSINESS_PRICE} $KTA / mo → unlimited + priority`,
-          enterprise:`${ENTERPRISE_PRICE} $KTA / mo → SLA + dedicated`
+          free_preview: `5 calls total — no wallet needed`,
+          registration: `${REGISTRATION_FEE} $KTA → ${FREE_CALLS} calls/day`,
+          starter:      `${STARTER_PRICE} $KTA / 30 days → unlimited calls`,
+          pro:          `${PRO_PRICE} $KTA / month → unlimited + all compliance tools`,
+          business:     `${BUSINESS_PRICE} $KTA / month → unlimited + all tools + priority support`
         },
         connect: {
           claude_browser: "Claude.ai → Settings → Integrations → Add MCP → https://kta-oracle.vercel.app/mcp",
@@ -438,10 +458,10 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
 
     // ── validate_business_entity ───────────────────────────────────────────
     case "validate_business_entity": {
-      // ── Tier gate: Starter or above required ──
+      // ── Tier gate: Pro or above required ──
       const sub = await checkSubscription(wallet);
-      if (!tierAtLeast(sub.tier, "starter")) {
-        return starterRequiredResponse(oracle, "validate_business_entity");
+      if (!tierAtLeast(sub.tier, "pro")) {
+        return proRequiredResponse(oracle, "validate_business_entity");
       }
 
       const entityNumber   = String(args.entity_number ?? "").trim();
@@ -514,11 +534,11 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
       const deepRegions = ["SE","NO","DK","FI","IS","FO"];
       const isDeep = deepRegions.includes(region);
 
-      // Deep Nordic regions require Starter tier or above
-      if (isDeep && !tierAtLeast(sub.tier, "starter")) {
+      // Deep Nordic regions require Pro tier or above
+      if (isDeep && !tierAtLeast(sub.tier, "pro")) {
         return JSON.stringify({
-          ...accessDeniedResponse(oracle, `Deep compliance for ${region} requires Starter subscription (${STARTER_PRICE} $KTA / 30 days)`),
-          preview: { region, note: `${region} deep compliance: VAT, AML, invoicing, payment law. Requires Starter tier.` }
+          ...accessDeniedResponse(oracle, `Deep compliance for ${region} requires Pro subscription (${PRO_PRICE} $KTA / month)`),
+          preview: { region, note: `${region} deep compliance: VAT, AML, invoicing, payment law. Requires Pro tier (${PRO_PRICE} $KTA/month).` }
         });
       }
 
@@ -601,12 +621,12 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
     case "get_agent_onboarding": {
       const agentType = String(args.agent_type ?? "general").toLowerCase();
 
-      // CFO and treasury workflows expose Starter-gated tools — require Starter+
-      const starterAgentTypes = ["cfo", "treasury", "marketplace"];
-      if (starterAgentTypes.includes(agentType)) {
+      // CFO and treasury workflows expose Pro-gated tools — require Pro+
+      const proAgentTypes = ["cfo", "treasury", "marketplace"];
+      if (proAgentTypes.includes(agentType)) {
         const sub = await checkSubscription(wallet);
-        if (!tierAtLeast(sub.tier, "starter")) {
-          return starterRequiredResponse(oracle, `get_agent_onboarding (${agentType})`);
+        if (!tierAtLeast(sub.tier, "pro")) {
+          return proRequiredResponse(oracle, `get_agent_onboarding (${agentType})`);
         }
       }
 

@@ -4,7 +4,7 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
     name:"KTA-Oracle",
     status:"operational",
     currencies:55,
-    tools:12,
+    tools:13,
     endpoints:20,
     keeta_tps:"11,200,000 tested",
     settlement:"400ms",

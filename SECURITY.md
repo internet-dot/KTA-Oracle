@@ -35,7 +35,7 @@ Please include:
 ### Wallet Protection
 - The oracle wallet is **read-only for all tools** — no outgoing sends are possible via any MCP tool or REST endpoint
 - Wallet address is public by design (for receiving payments); private keys are never accessible
-- Maximum single transaction cap: 10,000 $KTA — amounts above this are flagged for manual review
+- Plan activation cap: amounts above the Business plan price (300 $KTA) are flagged for manual review
 
 ### Input Validation
 - All tool arguments and query parameters are sanitised before processing
