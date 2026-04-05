@@ -86,7 +86,7 @@ Understands plain English: "What is KTA in USD?" / "Compare SWIFT vs Keeta"
 
 ## MCP Tools — Complete Reference
 
-### Registration Tier (0.1 $KTA · 15 calls/day)
+### Registration Tier (0.1 $KTA · 20 calls/day)
 
 #### `get_kta_rate`
 Live $KTA exchange rate for any of 55+ currencies. Returns rate, quality score, recommendation, fee example.
@@ -351,14 +351,14 @@ Response includes: `quote_id`, locked rate, `expires_at`, KTA needed, SDK code t
 
 ## Get Access
 
-### Registration (15 calls/day)
+### Registration (20 calls/day)
 ```
 Step 1: wallet.keeta.com — create free wallet (2 minutes)
 Step 2: Buy $KTA on Coinbase or Kraken
 Step 3: Send 0.1 $KTA to:
         keeta_aab4y4nd5ug4nnzjtp5fslfsrdv7pnxfbeexafwolqs4mgxrb2ppontfqb64tzi
 Step 4: Call activate_subscription(your_wallet_address)
-Step 5: Get 15 calls/day instantly
+Step 5: Get 20 calls/day instantly
 
 Mobile deep link:
 keeta://pay?to=keeta_aab4y4nd5ug4nnzjtp5fslfsrdv7pnxfbeexafwolqs4mgxrb2ppontfqb64tzi&amount=0.1&memo=registration

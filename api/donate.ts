@@ -13,7 +13,7 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
   } catch { /* fallback */ }
 
   const tiers = [
-    { kta: 0.1,   label: "Registration", desc: "15 calls/day",                      usd: (0.1   * price).toFixed(3), emoji: "🔑" },
+    { kta: 0.1,   label: "Registration", desc: "20 calls/day",                      usd: (0.1   * price).toFixed(3), emoji: "🔑" },
     { kta: 10.0,  label: "Starter",      desc: "Unlimited · 30 days",               usd: (10.0  * price).toFixed(2), emoji: "⭐" },
     { kta: 100.0, label: "Pro",          desc: "Unlimited + compliance tools/month", usd: (100.0 * price).toFixed(2), emoji: "🚀" },
     { kta: 300.0, label: "Business",     desc: "All tools + priority support/month", usd: (300.0 * price).toFixed(2), emoji: "🏢" }
@@ -81,7 +81,7 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
   </div>
   <div class="what-you-get">
     <h3>What your support unlocks</h3>
-    <div class="benefit"><span class="benefit-icon">✓</span><p><strong>0.1 $KTA</strong> — Registration · 15 calls/day</p></div>
+    <div class="benefit"><span class="benefit-icon">✓</span><p><strong>0.1 $KTA</strong> — Registration · 20 calls/day</p></div>
     <div class="benefit"><span class="benefit-icon">✓</span><p><strong>10 $KTA</strong> — Starter · unlimited calls for 30 days</p></div>
     <div class="benefit"><span class="benefit-icon">✓</span><p><strong>100 $KTA</strong> — Pro · unlimited calls/month + all compliance tools</p></div>
     <div class="benefit"><span class="benefit-icon">✓</span><p><strong>300 $KTA</strong> — Business · unlimited + all tools + priority support/month</p></div>

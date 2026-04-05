@@ -202,7 +202,7 @@ function walletOnboarding(platform = "general", oracle: string): string {
     welcome: "Welcome to KTA-Oracle",
     core_statement: CORE_STATEMENT,
     what_you_get: {
-      free_preview:  `5 calls total — no wallet needed`,
+      free_preview:  `20 calls lifetime — no wallet needed`,
       registered:    `${FREE_CALLS} free calls/day after ${REGISTRATION_FEE} $KTA registration`,
       starter:       `Unlimited calls for ${STARTER_PRICE} $KTA / 30 days`,
       pro:           `Unlimited + all compliance tools for ${PRO_PRICE} $KTA / month`,
@@ -430,7 +430,7 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
         name:"KTA-Oracle", core_statement:CORE_STATEMENT, oracle_wallet:oracle,
         currencies: CURRENCY_CODES.length, tools: TOOLS.length,
         pricing: {
-          free_preview: `5 calls total — no wallet needed`,
+          free_preview: `20 calls lifetime — no wallet needed`,
           registration: `${REGISTRATION_FEE} $KTA → ${FREE_CALLS} calls/day`,
           starter:      `${STARTER_PRICE} $KTA / 30 days → unlimited calls`,
           pro:          `${PRO_PRICE} $KTA / month → unlimited + all compliance tools`,

@@ -98,10 +98,10 @@ export const STARTER_PRICE     = 10.0;
 export const PRO_PRICE         = 100.0;
 export const BUSINESS_PRICE    = 300.0;
 export const CERT_VALIDITY_MS  = 30 * 24 * 60 * 60 * 1000;
-export const FREE_CALLS        = 15;
-export const IP_LIMIT          = 10;
+export const FREE_CALLS        = 20;
+export const IP_LIMIT          = 20;
 const SECONDS_IN_DAY           = 86400;
-const FREE_PREVIEW_CALLS       = 5;   // No wallet needed — try before you register
+const FREE_PREVIEW_CALLS       = 20;  // No wallet needed — lifetime total, no daily reset
 
 // ── ORACLE IDENTITY ─────────────────────────────────────────────────────────
 
@@ -410,23 +410,26 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
   // ── Free preview tier ──
   if (!memRegs.has(wallet)) {
     const previewKey = `preview:${ip}`;
-    const preview = await kvGet<{count:number;resetAt:number}>(previewKey) ?? { count:0, resetAt:midnight };
-    const pCount = preview.resetAt < now ? 0 : preview.count;
+    // Lifetime counter — no daily reset. TTL = 1 year to persist across restarts.
+    const preview = await kvGet<{count:number}>(previewKey) ?? { count: 0 };
+    const pCount = preview.count;
 
     if (pCount < FREE_PREVIEW_CALLS) {
-      const newPreview = { count: pCount + 1, resetAt: midnight };
-      const ttl2 = Math.round((midnight - now) / 1000) + 60;
-      kvSet(previewKey, newPreview, ttl2).catch(() => {});
+      kvSet(previewKey, { count: pCount + 1 }, SECONDS_IN_DAY * 365).catch(() => {});
       ip_.count++; memIp.set(ip, ip_);
+      const remaining = FREE_PREVIEW_CALLS - pCount - 1;
+      const nudge = remaining > 10
+        ? `Unlock more: register (${REGISTRATION_FEE} $KTA) → ${FREE_CALLS} calls/day + exchange instructions. Starter (${STARTER_PRICE} $KTA) → unlimited + compliance tools.`
+        : remaining > 0
+          ? `⚠️ ${remaining} free calls left (lifetime). Register at wallet.keeta.com → ${FREE_CALLS} calls/day reset daily. Only ${REGISTRATION_FEE} $KTA.`
+          : `Last free call! Register now → ${FREE_CALLS} calls/day. Starter (${STARTER_PRICE} $KTA) → unlimited + get_exchange_instructions, get_currencies_by_region, check_payment_status.`;
       return {
         hasAccess: true,
         tier: "free" as const,
-        callsRemainingToday: FREE_PREVIEW_CALLS - pCount - 1,
-        upgradeMessage: pCount >= FREE_PREVIEW_CALLS - 1
-          ? `Last free call! Create a Keeta wallet at wallet.keeta.com and register with ${REGISTRATION_FEE} $KTA to get ${FREE_CALLS} calls/day. Guide: https://kta-oracle.vercel.app/onboard`
-          : `Free preview: ${FREE_PREVIEW_CALLS - pCount - 1} calls left. No wallet needed yet. Register at https://kta-oracle.vercel.app/onboard`,
+        callsRemainingToday: remaining,
+        upgradeMessage: nudge,
         registrationRequired: false,
-        sessionContext: `Free preview (${pCount + 1}/${FREE_PREVIEW_CALLS})`
+        sessionContext: `Free preview (${pCount + 1}/${FREE_PREVIEW_CALLS} lifetime)`
       };
     }
 
@@ -434,9 +437,9 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
       hasAccess: false,
       tier: "unregistered" as const,
       callsRemainingToday: 0,
-      upgradeMessage: null,
+      upgradeMessage: `Free preview exhausted. Register with ${REGISTRATION_FEE} $KTA → ${FREE_CALLS} calls/day. Starter (${STARTER_PRICE} $KTA) → unlimited + exchange instructions + compliance. Guide: https://kta-oracle.vercel.app/onboard`,
       registrationRequired: true,
-      sessionContext: "Preview calls used. Create wallet to continue."
+      sessionContext: "Free preview exhausted — register to continue."
     };
   }
 

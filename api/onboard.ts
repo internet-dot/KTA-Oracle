@@ -111,7 +111,7 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
       <div class="price-card">
         <div class="amount">0.1 $KTA</div>
         <div class="label">Registration</div>
-        <div class="calls">15 calls/day free</div>
+        <div class="calls">20 calls/day</div>
       </div>
       <div class="price-card">
         <div class="amount">10 $KTA</div>

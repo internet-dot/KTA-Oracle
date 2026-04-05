@@ -97,7 +97,7 @@ https://agentverse.ai/agents/details/agent1qdgs7tvldufctgun20dfkfpjnxwahn8r8zdgg
 
 ## MCP Tools (13 total)
 
-### Registration Tier (0.1 $KTA · 15 calls/day)
+### Registration Tier (0.1 $KTA · 20 calls/day)
 
 | Tool | Description |
 |------|-------------|
@@ -225,7 +225,7 @@ CONNECTABLE VIA ANCHOR:
 
 | Tier | Price | Calls/day | Features |
 |------|-------|-----------|----------|
-| Free preview | Free | 5 total | Try before registering — no wallet needed |
+| Free preview | Free | 20 lifetime | Try before registering — no wallet needed |
 | Registration | 0.1 $KTA one-time | 15/day | 7 core tools |
 | Starter | 10 $KTA / 30 days | Unlimited | + calculator + currencies + payment status |
 | Pro | 100 $KTA / month | Unlimited | + compliance + entity validation + agent onboarding |
@@ -245,7 +245,7 @@ Step 2: Buy $KTA on Coinbase or Kraken
 Step 3: Send 0.1 $KTA to:
         keeta_aab4y4nd5ug4nnzjtp5fslfsrdv7pnxfbeexafwolqs4mgxrb2ppontfqb64tzi
 Step 4: Call activate_subscription(your_wallet_address)
-Step 5: Get 10 free calls/day instantly
+Step 5: Get 20 calls/day instantly
 
 Full guide: https://kta-oracle.vercel.app/onboard
 ```

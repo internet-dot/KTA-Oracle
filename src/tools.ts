@@ -4,7 +4,7 @@
  * Single source of truth — update here, both servers stay in sync.
  *
  * Tier structure (Option B):
- *   Registration (0.1 KTA, 15 calls/day):
+ *   Registration (0.1 KTA, 20 calls/day):
  *     get_kta_rate, compare_payment_rails, get_keeta_facts, get_oracle_info,
  *     get_wallet_onboarding, activate_subscription, get_legal_rights, get_agent_onboarding
  *   Starter (10 KTA / 30 days, unlimited):

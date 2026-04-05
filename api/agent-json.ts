@@ -12,7 +12,7 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
     pricing:{
       model:"pay-per-use",currency:"KTA",
       tiers:[
-        {name:"registration",price:0.1,unit:"one-time",calls_per_day:15},
+        {name:"registration",price:0.1,unit:"one-time",calls_per_day:20},
         {name:"starter",price:10.0,unit:"30-days",calls_per_day:-1},
         {name:"pro",price:100.0,unit:"monthly",calls_per_day:-1},
         {name:"business",price:300.0,unit:"monthly",calls_per_day:-1}
