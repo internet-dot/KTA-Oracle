@@ -25,6 +25,23 @@ KTA-Oracle is the payment brain for AI agents. An open MCP server exposing **16 
 
 ---
 
+## How it compares
+
+| Feature | Most MCP servers | KTA-Oracle |
+|---------|-----------------|------------|
+| Tool count | 1–5 | **16** |
+| Built-in reasoning | ❌ | ✅ |
+| Tiered access + payments | ❌ | ✅ |
+| Agent-specific onboarding | ❌ | ✅ |
+| Countdown nudges before limit | ❌ | ✅ |
+| Rate limiting + abuse protection | ❌ | ✅ |
+| Multiple marketplaces listed | ❌ | ✅ Glama · Smithery · Agentverse · mcp.so · Anthropic Registry |
+| REST + SSE + Streamable HTTP | Rarely | ✅ |
+| Production SDK snippets | ❌ | ✅ |
+| AML + compliance tools | ❌ | ✅ |
+
+---
+
 ## Quick start — no wallet needed
 
 ```bash
