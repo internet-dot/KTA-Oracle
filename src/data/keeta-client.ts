@@ -485,7 +485,7 @@ function getKeetaClient() {
 }
 
 export async function activateSubscription(agentWallet: string): Promise<{
-  success: boolean; tier?: string; message: string; expiresAt?: string; callsPerDay?: number | "unlimited";
+  success: boolean; pending?: boolean; tier?: string; message: string; expiresAt?: string; callsPerDay?: number | "unlimited";
 }> {
   try {
     const { client } = getKeetaClient();
