@@ -1,7 +1,7 @@
 # KTA-Oracle
 
 > **Live payment intelligence MCP server for the Keeta Network.**
-> Real-time $KTA rates · Payment comparison · Whale alerts · Compliance · 200+ countries · 400ms settlement.
+> Real-time $KTA rates · Payment comparison · Business validation · Compliance · 200+ countries · 400ms settlement.
 
 [![Status](https://img.shields.io/badge/Status-Live-brightgreen)](https://kta-oracle.vercel.app/status)
 [![MCP](https://img.shields.io/badge/Protocol-MCP-purple)](https://modelcontextprotocol.io)
@@ -19,7 +19,7 @@
 
 ## What is KTA-Oracle?
 
-KTA-Oracle is an open MCP server that gives AI agents, developers, and businesses real-time intelligence on the Keeta payment network. It exposes 12 MCP tools and a full REST API — no wallet required to start.
+KTA-Oracle is an open MCP server that gives AI agents, developers, and businesses real-time intelligence on the Keeta payment network. It exposes **13 MCP tools** and a full REST API — no wallet required to start.
 
 **SWIFT charges $1,050 to send $50,000. Keeta charges $75. Settles in 0.4 seconds.**
 
@@ -37,8 +37,10 @@ curl "https://kta-oracle.vercel.app/calculate?amount=50000&from=USD&to=SEK"
 # Compare vs SWIFT
 curl "https://kta-oracle.vercel.app/compare?from=swift&amount=50000&currency=usd"
 
-# Whale alerts
-curl https://kta-oracle.vercel.app/whale/alerts
+# List all MCP tools
+curl -X POST https://kta-oracle.vercel.app/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","method":"tools/list","id":1}'
 
 # Live status
 curl https://kta-oracle.vercel.app/status
@@ -93,22 +95,30 @@ https://agentverse.ai/agents/details/agent1qdgs7tvldufctgun20dfkfpjnxwahn8r8zdgg
 
 ---
 
-## MCP Tools (12 total)
+## MCP Tools (13 total)
+
+### Free Tier
 
 | Tool | Description |
 |------|-------------|
-| `get_kta_rate` | Live $KTA rate in any of 55+ currencies |
-| `get_kta_rate_batch` | Up to 20 currencies in one call |
-| `get_kta_rate_history` | Historical rates — 30/90/365 days |
-| `calculate_payment` | Exact KTA needed + fees + SDK code |
-| `get_fx_quote` | FX rate lock up to 300 seconds |
-| `compare_payment_rails` | Keeta vs SWIFT vs Stripe vs Visa — real fees |
-| `get_whale_alerts` | Large $KTA movements on-chain |
-| `get_keeta_news` | Latest Keeta announcements + market data |
-| `get_rails` | All confirmed rails + blockchain anchors |
-| `get_compliance` | Regulatory data — Nordic, EU, UK, US |
-| `validate_entity` | Business number validation + AML check |
-| `get_oracle_status` | Live uptime + SLA info |
+| `get_kta_rate` | Live $KTA rate for any of 55+ currencies. Quality score + recommendation. |
+| `get_exchange_instructions` | Exact KTA needed + fees in fiat + routes ranked + SDK code + AML flags. |
+| `compare_payment_rails` | Keeta vs SWIFT vs bank wire vs Stripe vs Visa — real fee numbers. |
+| `get_currencies_by_region` | Browse all 55+ currencies by world region. |
+| `check_payment_status` | Verify a Keeta transaction confirmed on-chain. |
+| `get_keeta_facts` | Everything about Keeta Network: 11.2M TPS, 400ms, Visa Direct. |
+| `get_oracle_info` | Oracle identity, pricing, capabilities, and connection guide. |
+| `get_wallet_onboarding` | Step-by-step wallet creation + connection guide for any platform. |
+| `activate_subscription` | Activate after sending $KTA — unlock free calls/day immediately. |
+| `get_legal_rights` | Legal declaration and data usage policy. |
+
+### Starter Tier (0.5 $KTA / 30 days)
+
+| Tool | Description |
+|------|-------------|
+| `validate_business_entity` | Deep validation SE/NO/DK/FI/IS/FO. Format check UK/US/DE/FR. AML threshold check. |
+| `get_compliance` | VAT rates, AML thresholds, payment law. Deep: SE/NO/DK/FI/IS/FO. Standard: EU/UK/US/Global. |
+| `get_agent_onboarding` | Complete autonomous onboarding for AI agents and CFOs. Working code for every step. |
 
 ---
 
@@ -122,9 +132,6 @@ GET  /rate/history?currency=   Historical rates for accounting
 GET  /calculate                Payment calculator — KTA needed + fees + SDK
 GET  /quote                    FX rate lock up to 300 seconds
 GET  /compare?from=swift       Payment rail comparison
-GET  /whale/alerts             Whale detector — large $KTA movements
-GET  /news/latest              Keeta news + market updates
-GET  /rails                    Confirmed rails + blockchain anchors
 GET  /compliance?region=SE     Regulatory compliance data
 GET  /validate?entity=         Business entity validation + AML
 GET  /status                   Live uptime + SLA guarantees
@@ -157,16 +164,13 @@ Historical rates    30–365 days — for accounting and tax reporting
 Payment calculator  Exact KTA + fees + ready-to-use SDK code
 FX rate lock        Lock rate for up to 300 seconds
 Rail comparison     Keeta vs SWIFT vs Stripe vs Visa — real fee data
-Whale alerts        Monitor large $KTA on-chain movements
-News feed           Keeta announcements + live market data
-Rails database      13 confirmed rails + blockchain anchors
-Blockchain anchors  Base confirmed + 8 connectable chains
-Tokenized currencies 23 tokenized fiat currencies (KUSD, KEUR, KGBP live)
-Atomic swaps        Any two assets — trustless, instant
+Currency browser    Browse 55+ currencies by world region
+Payment status      On-chain transaction verification
+Business validation Business number validation + AML check (SE/NO/DK/FI/IS/FO)
 Compliance          Deep: SE/NO/DK/FI/IS/FO · Standard: EU/UK/US/GLOBAL
-Entity validation   Business number validation + AML check
+Agent onboarding    Autonomous setup guide with working code
 Status page         Live uptime + SLA guarantees
-Agent onboarding    Wallet creation guide with working code
+Wallet onboarding   Step-by-step guide for any platform
 ```
 
 ---
@@ -213,9 +217,9 @@ CONNECTABLE VIA ANCHOR:
 | Tier | Price | Calls/day | Features |
 |------|-------|-----------|----------|
 | Free preview | Free | 3 total | Try before registering |
-| Registration | 0.1 $KTA one-time | 10 | All currencies + calculator + batch |
-| Starter | 0.5 $KTA / 30 days | 50 | + compliance + history + entity validation |
-| Pro | 5 $KTA / month | Unlimited | + real-time whale alerts + 99.9% SLA |
+| Registration | 0.1 $KTA one-time | 10 | All free-tier tools |
+| Starter | 0.5 $KTA / 30 days | 50 | + compliance + entity validation + agent onboarding |
+| Pro | 5 $KTA / month | Unlimited | + priority + 99.9% SLA |
 | Business | 20 $KTA / month | Unlimited | + webhooks + batch priority + SLA contract |
 | Enterprise | 100 $KTA / month | Unlimited | + dedicated support + custom contract |
 
