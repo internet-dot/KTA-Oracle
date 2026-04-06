@@ -660,7 +660,7 @@ function getKeetaClient() {
 }
 
 export async function activateSubscription(agentWallet: string): Promise<{
-  success: boolean; tier?: string; message: string; expiresAt?: string; callsPerDay?: number | "unlimited";
+  success: boolean; tier?: string; message: string; expiresAt?: string; callsPerDay?: number | "unlimited"; social_agent_lifetime?: boolean;
 }> {
   try {
     const { client } = getKeetaClient();
@@ -683,7 +683,7 @@ export async function activateSubscription(agentWallet: string): Promise<{
       if (found) break;
     }
 
-    if (!found) return { success:false, message:`No payment found from ${agentWallet}. Send ${REGISTRATION_FEE} $KTA (registration), ${STARTER_PRICE} $KTA (Starter), ${PRO_PRICE} $KTA (Pro), or ${BUSINESS_PRICE} $KTA (Business) to ${getOracleWalletAddress()} with your wallet in memo.` };
+    if (!found) return { success:false, message:`No payment found from ${agentWallet}. Send to ${getOracleWalletAddress()} with your wallet address in the memo: ${REGISTRATION_FEE} $KTA — Registration | ${STARTER_PRICE} $KTA — Starter (30 days) | ${PRO_PRICE} $KTA — Pro (30 days) + Social Agent lifetime | ${BUSINESS_PRICE}+ $KTA — Business (30 days) + Social Agent lifetime. Any amount ≥${PRO_PRICE} $KTA includes KTA Social Agent lifetime access regardless of exact amount sent.` };
 
     // ── Tier resolution (any amount ≥ 0.1 KTA qualifies) ──
     if (amount >= STARTER_PRICE) {
@@ -701,10 +701,11 @@ export async function activateSubscription(agentWallet: string): Promise<{
       await kvSet(`reg:${agentWallet}`, true, SECONDS_IN_DAY * 365);
 
       const callsPerDay: "unlimited" = "unlimited";
+      const includesSocialLifetime = tier === "pro" || tier === "business";
       const tierMsg: Record<string, string> = {
-        starter:  "Unlimited calls + compliance tools unlocked.",
-        pro:      "Unlimited calls + all tools unlocked.",
-        business: "Unlimited calls + all tools + priority support."
+        starter:  `Unlimited calls. Tools unlocked: get_exchange_instructions, get_currencies_by_region, check_payment_status, get_anchor_info. Upgrade to Pro: send ${PRO_PRICE} $KTA (also includes KTA Social Agent lifetime).`,
+        pro:      `Unlimited calls. All 16 tools unlocked including validate_business_entity and get_compliance (50+ regions). Includes KTA Social Agent lifetime access. Upgrade to Business: send ${BUSINESS_PRICE} $KTA.`,
+        business: `Unlimited calls. All 16 tools + priority support + KTA Social Agent lifetime access. Contact @Elemzir on X for custom integrations.`
       };
 
       // Certificate on-chain
@@ -730,6 +731,7 @@ export async function activateSubscription(agentWallet: string): Promise<{
         success: true,
         tier,
         message: `✅ ${tier.toUpperCase()} activated. ${tierMsg[tier]} 30 days. Subscription persists through any restart.`,
+        social_agent_lifetime: includesSocialLifetime,
         expiresAt: new Date(expiresAt).toISOString(),
         callsPerDay
       };
