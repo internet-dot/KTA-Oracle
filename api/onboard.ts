@@ -154,60 +154,19 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
     </div>
   </div>
 
-  <!-- Social Alerts -->
+  <!-- Social Agent -->
   <div class="alerts-section">
     <h2>📡 Social Agent <span class="coming-soon">Beta</span></h2>
-    <p>Live $KTA market intelligence from the payment brain of the Keeta Network — delivered to Discord, Telegram, Slack, or X/Twitter on your schedule. Analyst reasoning on every alert, not just raw numbers.</p>
-
+    <p>Get live $KTA price and whale alerts delivered directly to your Discord, Telegram, Slack, or X/Twitter — automatically, with analyst reasoning on every alert. 100 free alerts, then 50 KTA one-time for lifetime access.</p>
     <div class="alerts-grid">
-      <div class="alert-platform">
-        <span class="plat-icon">💬</span>
-        <h3>Discord</h3>
-        <p>Colour-coded embeds — green up, red down. Fields for price, move, 24h, cap, and full analyst note.</p>
-      </div>
-      <div class="alert-platform">
-        <span class="plat-icon">✈️</span>
-        <h3>Telegram</h3>
-        <p>Markdown alerts to any channel or group. No character limit — complete analyst reasoning every time.</p>
-      </div>
-      <div class="alert-platform">
-        <span class="plat-icon">🔧</span>
-        <h3>Slack</h3>
-        <p>Webhook alerts for teams. Good for businesses using the oracle in payment or treasury workflows.</p>
-      </div>
-      <div class="alert-platform">
-        <span class="plat-icon">𝕏</span>
-        <h3>X / Twitter</h3>
-        <p>Posts to your own account. Compressed to fit 280 chars — skipped entirely if it can't fit cleanly.</p>
-      </div>
+      <div class="alert-platform"><span class="plat-icon">💬</span><h3>Discord</h3><p>Rich colour-coded embeds with full analyst note.</p></div>
+      <div class="alert-platform"><span class="plat-icon">✈️</span><h3>Telegram</h3><p>Markdown alerts to any channel or group.</p></div>
+      <div class="alert-platform"><span class="plat-icon">🔧</span><h3>Slack</h3><p>Webhook alerts for teams and payment workflows.</p></div>
+      <div class="alert-platform"><span class="plat-icon">𝕏</span><h3>X / Twitter</h3><p>Posts to your account, compressed to 280 chars.</p></div>
     </div>
-
-    <div class="freq-section">
-      <div class="freq-label">Choose your frequency</div>
-      <table class="freq-table">
-        <tr><th>Interval</th><th>Mode</th><th>When it fires</th></tr>
-        <tr><td>15min</td><td><span class="freq-mode freq-event">Event</span></td><td>Only on ±5% price moves</td></tr>
-        <tr><td>1h</td><td><span class="freq-mode freq-event">Event</span></td><td>±5% moves, max once per hour</td></tr>
-        <tr><td>4h</td><td><span class="freq-mode freq-event">Event</span></td><td>±5% moves, max once per 4 hours</td></tr>
-        <tr><td>12h</td><td><span class="freq-mode freq-digest">Digest</span></td><td>Always — summary every 12 hours</td></tr>
-        <tr><td>1d</td><td><span class="freq-mode freq-digest">Digest</span></td><td>Always — one daily summary</td></tr>
-      </table>
-    </div>
-
-    <div class="alert-plans">
-      <div class="alert-plan">
-        <div class="plan-amount">Free</div>
-        <div class="plan-label">Trial</div>
-        <div class="plan-detail">100 alerts included<br>No wallet needed to start</div>
-      </div>
-      <div class="alert-plan">
-        <div class="plan-amount">50 $KTA</div>
-        <div class="plan-label">Lifetime</div>
-        <div class="plan-detail">One-time payment<br>No renewals · Alerts forever</div>
-      </div>
-    </div>
-    <div style="margin-top:16px;text-align:center">
-      <a href="/alerts" style="display:inline-block;background:#4f46e5;color:#fff;padding:10px 24px;border-radius:8px;font-weight:600;text-decoration:none;font-size:0.9rem">View Social Agent →</a>
+    <div style="margin-top:20px;text-align:center;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <a href="https://github.com/Elemzir/KTA-Oracle-Social-Agent" target="_blank" style="display:inline-block;background:#4f46e5;color:#fff;padding:10px 24px;border-radius:8px;font-weight:600;text-decoration:none;font-size:0.9rem">View Social Agent →</a>
+      <a href="https://kta-oracle-social-agent.vercel.app" target="_blank" style="display:inline-block;background:#1e1e3f;border:1px solid #2d2d5e;color:#818cf8;padding:10px 24px;border-radius:8px;font-weight:600;text-decoration:none;font-size:0.9rem">Live product page</a>
     </div>
   </div>
 
