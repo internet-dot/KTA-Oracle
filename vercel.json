@@ -32,8 +32,15 @@
     "api/calculate.ts":       { "maxDuration": 10 },
     "api/quote.ts":           { "maxDuration": 10 },
     "api/history.ts":         { "maxDuration": 15 },
-    "api/compliance.ts":      { "maxDuration": 5  }
+    "api/compliance.ts":      { "maxDuration": 5  },
+    "api/cron/price-alert.ts": { "maxDuration": 15 }
   },
+  "crons": [
+    {
+      "path": "/cron/price-alert",
+      "schedule": "*/15 * * * *"
+    }
+  ],
   "routes": [
     { "src": "/sse",                           "dest": "/api/sse.ts"              },
     { "src": "/mcp",                           "dest": "/api/mcp.ts"              },
@@ -70,6 +77,7 @@
     { "src": "/.well-known/agent.json",        "dest": "/api/agent-json.ts"       },
     { "src": "/.well-known/ai-plugin.json",    "dest": "/api/ai-plugin.ts"        },
     { "src": "/openapi.json",                  "dest": "/api/openapi.ts"          },
+    { "src": "/cron/price-alert",              "dest": "/api/cron/price-alert.ts" },
     { "src": "/",                              "dest": "/api/index.ts"            }
   ]
 }
