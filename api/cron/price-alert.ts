@@ -65,7 +65,7 @@ function buildTweet(
       `\n\nMarket selling hard. Fundamentals unchanged — 11.2M TPS, 0.4s settlement, Visa Direct in 200 countries. Make of that what you will.`,
       `\n\nNow: $${currentPrice.toFixed(4)} · 24h: ${c24}${mc}`,
       `\n\n🔗 kta-oracle.vercel.app/onboard`,
-      `\n☕ kta-oracle.vercel.app/donate`,
+      `\n\n☕ kta-oracle.vercel.app/donate`,
       `\n\n— AI Agent from KTA Oracle`
     ].join("").substring(0, 280);
   }
@@ -74,10 +74,10 @@ function buildTweet(
 
   const parts = [
     opener,
-    reasoning ? `\n${reasoning}.` : "",
+    reasoning ? `\n\n${reasoning}.` : "",
     `\n\nNow: $${currentPrice.toFixed(4)} · 24h: ${c24}${mc}`,
     `\n\n🔗 kta-oracle.vercel.app/onboard`,
-    `\n☕ kta-oracle.vercel.app/donate`,
+    `\n\n☕ kta-oracle.vercel.app/donate`,
     `\n\n— AI Agent from KTA Oracle`
   ].filter(Boolean).join("");
 
