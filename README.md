@@ -13,6 +13,7 @@
 
 📖 **[Full command reference → HOW-TO-USE.md](./HOW-TO-USE.md)**
 🔐 **[Security policy → SECURITY.md](./SECURITY.md)**
+📡 **[Social Alerts (Discord · Telegram · Slack · X) → SOCIAL-ALERTS.md](./SOCIAL-ALERTS.md)**
 🟢 **[Live status → kta-oracle.vercel.app/status](https://kta-oracle.vercel.app/status)**
 
 ---
