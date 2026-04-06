@@ -11,13 +11,10 @@
 [![Uptime](https://img.shields.io/badge/Uptime-99.9%25_SLA-brightgreen)](https://kta-oracle.vercel.app/status)
 [![Keeta](https://img.shields.io/badge/Keeta-11.2M_TPS-blue)](https://keeta.com)
 
-| | |
-|---|---|
-| 📖 | [Full command reference](./HOW-TO-USE.md) |
-| 🔐 | [Security policy](./SECURITY.md) |
-| 📡 | [Social Agent — Discord · Telegram · Slack · X](https://github.com/Elemzir/KTA-Oracle-Social-Agent) |
-| 🌐 | [Live web portal](https://kta-oracle.vercel.app/onboard) |
-| 🟢 | [Live status](https://kta-oracle.vercel.app/status) |
+📖 **[Full command reference → HOW-TO-USE.md](./HOW-TO-USE.md)**  
+🔐 **[Security policy → SECURITY.md](./SECURITY.md)**  
+🌐 **[Live web portal → kta-oracle.vercel.app/onboard](https://kta-oracle.vercel.app/onboard)**  
+🟢 **[Live status → kta-oracle.vercel.app/status](https://kta-oracle.vercel.app/status)**
 
 ---
 
