@@ -36,7 +36,8 @@
     "api/cron/price-alert.ts":      { "maxDuration": 15 },
     "api/alerts/dev-register.ts":   { "maxDuration": 10 },
     "api/alerts/upgrade.ts":        { "maxDuration": 15 },
-    "api/alerts/register.ts":       { "maxDuration": 10 }
+    "api/alerts/register.ts":       { "maxDuration": 10 },
+    "api/alerts/index.ts":          { "maxDuration": 5  }
   },
   "crons": [
     {
@@ -84,6 +85,8 @@
     { "src": "/api/alerts/dev-register",      "dest": "/api/alerts/dev-register.ts" },
     { "src": "/api/alerts/upgrade",           "dest": "/api/alerts/upgrade.ts"      },
     { "src": "/api/alerts/register",         "dest": "/api/alerts/register.ts"     },
+    { "src": "/alerts",                      "dest": "/api/alerts/index.ts"        },
+    { "src": "/social",                      "dest": "/api/alerts/index.ts"        },
     { "src": "/",                              "dest": "/api/index.ts"            }
   ]
 }
