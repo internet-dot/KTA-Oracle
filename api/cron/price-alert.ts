@@ -41,18 +41,7 @@ function buildTweet(
   const mc        = marketCap > 0 ? formatMarketCap(marketCap) : null;
   const c24       = `${change24h >= 0 ? "+" : ""}${change24h.toFixed(2)}%`;
 
-  return [
-    `${direction} $KTA ${sign}${pct}% move detected`,
-    ``,
-    `Price:  $${currentPrice.toFixed(6)} USD`,
-    `24h:    ${c24}`,
-    ...(mc ? [`Mkt cap: ${mc}`] : []),
-    ``,
-    `Live rates + AI payment tools:`,
-    `${ORACLE_URL}`,
-    ``,
-    `#KTA #Keeta #crypto`
-  ].join("\n");
+  return `${direction} $KTA ${sign}${pct}% — now $${currentPrice.toFixed(4)}\n24h: ${c24}${mc ? ` · Cap: ${mc}` : ""}\n\nkta-oracle.vercel.app\n\n#KTA #Keeta #crypto`;
 }
 
 function buildWhalesTweet(
@@ -62,17 +51,7 @@ function buildWhalesTweet(
 ): string {
   const usd = (amountKta * currentPrice).toFixed(0);
   const emoji = classification === "mega_whale" ? "🚨" : classification === "institutional" ? "🏦" : "🐋";
-  return [
-    `${emoji} Whale alert — ${amountKta.toLocaleString()} $KTA moved`,
-    ``,
-    `≈ $${parseInt(usd).toLocaleString()} USD`,
-    `Type: ${classification.replace("_", " ")}`,
-    `Settlement: 0.4 seconds on Keeta`,
-    ``,
-    `Monitor: ${ORACLE_URL}/whale/alerts`,
-    ``,
-    `#KTA #Keeta #WhaleAlert #crypto`
-  ].join("\n");
+  return `${emoji} ${amountKta.toLocaleString()} $KTA moved (~$${parseInt(usd).toLocaleString()})\n${classification.replace("_", " ")} · 0.4s settlement\n\nkta-oracle.vercel.app\n\n#KTA #Keeta #WhaleAlert`;
 }
 
 // ── HANDLER ───────────────────────────────────────────────────────────────────
