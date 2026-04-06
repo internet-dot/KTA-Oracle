@@ -1,138 +1,103 @@
 # KTA Oracle — Social Alerts
 
-Live KTA market intelligence from the payment brain of the Keeta Network — delivered to where you already are.
+> Live $KTA market intelligence delivered to your Discord, Telegram, Slack, or X/Twitter — automatically, on your schedule.
+
+🌐 **[View the full product page → kta-oracle.vercel.app/alerts](https://kta-oracle.vercel.app/alerts)**
 
 ---
 
-## How it works
+## Overview
 
-The oracle monitors KTA price every 15 minutes. When a move of ±5% or more is detected, or a whale transaction is spotted, an alert fires automatically and is delivered to every registered subscriber — on their chosen schedule.
+The oracle monitors the $KTA price every 15 minutes. When a move of **±5% or more** is detected, or a whale transaction is spotted, an alert is sent to every registered subscriber — on their chosen platform and frequency.
 
-Each alert includes:
-- Current price and percentage change since last alert
+Every alert includes:
+
+- Current price in your chosen currency (USD, EUR, GBP, and more)
+- Percentage change since the last alert
 - 24h trend and market cap
-- **Multi-sentence analyst reasoning** — what the move means, practical payment recommendation
-- Your trial count or clean footer if lifetime
-- A link relevant to your status (onboard for trial, keeta.com for lifetime)
+- Multi-sentence analyst reasoning — what the move means, practical payment advice
+- A footer showing your trial count or a clean footer for lifetime subscribers
 
-### Alert frequency — you choose
+---
 
-| Frequency | Mode | When it fires |
-|-----------|------|--------------|
-| Every 15 min | Event | Only on ±5% price moves |
-| Every hour | Event | Only on ±5% moves, max once per hour |
-| Every 4 hours | Event | Only on ±5% moves, max once per 4 hours |
-| Every 12 hours | Digest | Sends regardless of price movement |
-| Once a day | Digest | Daily summary — always fires, even on quiet days |
+## Platforms
 
-Short intervals keep noise low — you only hear from them when something actually moves. Digest modes send no matter what, so you always have a morning/evening check-in.
+| Platform | Alert format |
+|----------|-------------|
+| **Discord** | Rich colour-coded embed — green on up, red on down, full reasoning in description |
+| **Telegram** | Clean markdown — no character limit, full analyst note every time |
+| **Slack** | Webhook-based text alert — clean layout, great for teams |
+| **X / Twitter** | Compressed tweet — skipped entirely if it can't fit 280 chars cleanly |
+
+---
+
+## Alert frequency
+
+| Interval | Mode | When it fires |
+|----------|------|--------------|
+| `15min` | Event | Only on ±5% price moves |
+| `1h` | Event | Only on ±5% moves, max once per hour |
+| `4h` | Event | Only on ±5% moves, max once per 4 hours |
+| `12h` | Digest | Always fires — summary every 12 hours |
+| `1d` | Digest | Always fires — one summary per day |
+
+**Event** intervals keep noise low — you only hear when something moves.  
+**Digest** intervals always fire on schedule, even on quiet days.
+
+---
+
+## Pricing
+
+| Plan | Cost | Alerts |
+|------|------|--------|
+| Trial | Free | 100 alerts |
+| Lifetime | 50 KTA (one-time) | Unlimited, forever — no renewals |
+
+When your 100 trial alerts are used up, a notification is sent to your channel with upgrade instructions. Alerts resume automatically once your payment is verified on-chain.
+
+**Bonus:** The same 50 KTA payment also activates Oracle API Starter tier.
 
 ---
 
 ## What alerts look like
 
-Subscriber alerts are clean, structured, and formatted per platform. They read like a professional data feed — not personal commentary.
+### Discord — price alert (trial subscriber)
 
-**Trial subscriber (Discord — rich embed):**
 ```
 📈 KTA Price Alert — +5.3%
 
-$KTA up 5.3% — steady, nothing unusual. 24h: +5.3%. Rate is within
-normal range. Predictable for treasury, payroll, and scheduled payments.
+$KTA up 5.3% — steady, nothing unusual. 24h: +5.3%.
+Rate is within normal range. Predictable for treasury,
+payroll, and scheduled payments.
 
-Price      $0.0089
-Move       +5.3%
-24h Change +5.3%
-Market Cap $17.1M
+Price       $0.0089
+Move        +5.3%
+24h Change  +5.30%
+Market Cap  $17.1M
 
 🔗 kta-oracle.vercel.app/onboard
 KTA Oracle Agent · Trial 12/100
 ```
 
-**Lifetime subscriber (Discord — rich embed):**
+### Discord — price alert (lifetime subscriber)
+
 ```
 📈 KTA Price Alert — +5.3%
 
-$KTA up 5.3% — steady, nothing unusual. 24h: +5.3%. Rate is within
-normal range. Predictable for treasury, payroll, and scheduled payments.
+$KTA up 5.3% — steady, nothing unusual. 24h: +5.3%.
+Rate is within normal range. Predictable for treasury,
+payroll, and scheduled payments.
 
-Price      $0.0089
-Move       +5.3%
-24h Change +5.3%
-Market Cap $17.1M
+Price       $0.0089
+Move        +5.3%
+24h Change  +5.30%
+Market Cap  $17.1M
 
 🔗 keeta.com
 KTA Oracle Agent
 ```
 
-**Telegram / Slack** — same content, plain text. No embed, full analyst note included.
-
-**X / Twitter** — compressed to fit 280 chars. First sentence of analyst note only. If it still won't fit, the note is dropped. If a minimal version can't fit 280 chars, the post is skipped entirely — nothing is ever truncated mid-sentence.
-
----
-
-## Trial — 100 Free Alerts
-
-New subscribers get **100 alerts for free**, no payment required.
-
-- Register with your wallet address + platform credentials
-- Alerts start immediately
-- The footer tracks your usage: `Trial 1/100`, `Trial 2/100` ... `Trial 100/100`
-- On your 100th alert, one final message is sent to your channel:
-
-**Discord:**
-```
-⏳ Your KTA Oracle trial has ended
-
-You've used all 100 free alerts.
-
-Send 50 KTA once for lifetime access — no renewals, ever.
-
-👉 Activate now → kta-oracle.vercel.app/donate
-📖 How it works → kta-oracle.vercel.app/onboard
-
-Alerts resume automatically once payment is detected on-chain.
-```
-
-**Telegram / Slack:**
-```
-⏳ Your 100 free KTA Oracle Agent are used up.
-
-Send 50 $KTA once → lifetime access, no renewals.
-
-👉 kta-oracle.vercel.app/donate
-📖 kta-oracle.vercel.app/onboard
-
-Alerts resume automatically after payment.
-```
-
----
-
-## Lifetime Access — 50 KTA (one-time)
-
-| Plan | Cost | Alerts |
-|------|------|--------|
-| Trial | Free | 100 alerts |
-| Lifetime | 50 KTA (one-time) | Unlimited, forever |
-
-No monthly fees. No renewals. Pay once, receive alerts as long as the oracle runs.
-
----
-
-## Supported Platforms
-
-| Platform | What you provide | Alert style |
-|----------|-----------------|-------------|
-| **Discord** | Webhook URL from channel settings | Rich embed — colour-coded, fields, footer |
-| **Telegram** | Bot token (from @BotFather) + Chat ID | Markdown text — clean and readable |
-| **Slack** | Incoming webhook URL from your Slack app | Plain text with clean layout |
-| **X / Twitter** | Your app credentials (API key, secret, tokens) | Tweet-length text — trimmed to 280 chars |
-
----
-
-## Alert examples per platform
-
-### Whale alert (Discord embed)
+### Discord — whale alert
 
 ```
 🐋 Whale Alert — Keeta Network
@@ -147,134 +112,150 @@ Settled in 0.4s on Keeta Network.
 KTA Oracle Agent · Trial 14/100
 ```
 
-### Whale alert (Telegram / Slack)
+### X / Twitter (compressed to 280 chars)
 
 ```
-🐋 Whale Alert — Keeta Network
+📈 $KTA +5.3% since last alert. 24h: +5.3%. $0.0089
+Steady move. Rate within normal range — treasury and
+payroll unaffected.
 
-Amount   42,500,000 KTA
-USD      ~$382,500
-Type     institutional
-
-Settled in 0.4s on Keeta Network.
-
-🔗 kta-oracle.vercel.app/onboard
-
-KTA Oracle Agent · Trial 14/100
-```
-
-### Whale alert (X / Twitter — compressed)
-
-```
-🐋 42,500,000 $KTA moved (~$382,500)
-institutional · 0.4s settlement on Keeta
-
-🔗 kta-oracle.vercel.app/onboard
-KTA Oracle Agent · Trial 14/100
+kta-oracle.vercel.app/onboard
+KTA Oracle Agent · Trial 12/100
 ```
 
 ---
 
 ## How to register
 
-> Public registration is coming soon. The steps below reflect the planned flow.
-> Developer access: use `POST /api/alerts/dev-register` with your `x-dev-secret` header.
-
-**Step 1 — Get your credentials**
+### Step 1 — Get your platform credentials
 
 | Platform | What to do |
 |----------|-----------|
-| Discord | Go to your channel → Edit Channel → Integrations → Webhooks → New Webhook → Copy URL |
-| Telegram | Message @BotFather → `/newbot` → copy the token. Add the bot to your channel/group, then get the Chat ID |
-| Slack | Go to api.slack.com → Your Apps → Incoming Webhooks → Add → Copy URL |
-| X / Twitter | Create an app at developer.x.com → set Read + Write permissions → generate Access Token & Secret |
+| Discord | Channel Settings → Integrations → Webhooks → New Webhook → Copy URL |
+| Telegram | Message @BotFather → `/newbot` → copy token. Add bot to your channel, then get the Chat ID |
+| Slack | api.slack.com → Your Apps → Incoming Webhooks → Activate → Copy URL |
+| X / Twitter | developer.x.com → Your App → Keys and Tokens → generate Access Token & Secret |
 
-**Step 2 — Register**
+### Step 2 — Register
 
+```http
+POST https://kta-oracle.vercel.app/api/alerts/register
+Content-Type: application/json
 ```
-POST /api/alerts/register
+
+**Discord:**
+```json
 {
-  "wallet":     "your_keeta_wallet",
-  "platform":   "discord",
-  "webhook":    "https://discord.com/api/webhooks/...",
-  "frequency":  "1h"
+  "wallet":         "keeta_your_wallet...",
+  "platform":       "discord",
+  "discordWebhook": "https://discord.com/api/webhooks/...",
+  "frequency":      "1h",
+  "currency":       "USD"
 }
 ```
 
-`frequency` options: `"15min"` · `"1h"` · `"4h"` · `"12h"` · `"1d"` (default: `"15min"`)
-
-
-For Telegram:
+**Telegram:**
 ```json
 {
-  "wallet":            "your_keeta_wallet",
-  "platform":          "telegram",
-  "telegramBotToken":  "123456:ABC-...",
-  "telegramChatId":    "-1001234567890"
+  "wallet":           "keeta_your_wallet...",
+  "platform":         "telegram",
+  "telegramBotToken": "123456:ABC-...",
+  "telegramChatId":   "-1001234567890",
+  "frequency":        "4h",
+  "currency":         "EUR"
 }
 ```
 
-For Slack:
+**Slack:**
 ```json
 {
-  "wallet":       "your_keeta_wallet",
+  "wallet":       "keeta_your_wallet...",
   "platform":     "slack",
-  "slackWebhook": "https://hooks.slack.com/services/..."
+  "slackWebhook": "https://hooks.slack.com/services/...",
+  "frequency":    "12h",
+  "currency":     "GBP"
 }
 ```
 
-For X / Twitter:
+**X / Twitter:**
 ```json
 {
-  "wallet":        "your_keeta_wallet",
-  "platform":      "twitter",
-  "apiKey":        "...",
-  "apiSecret":     "...",
-  "accessToken":   "...",
-  "accessSecret":  "..."
+  "wallet":       "keeta_your_wallet...",
+  "platform":     "twitter",
+  "apiKey":       "...",
+  "apiSecret":    "...",
+  "accessToken":  "...",
+  "accessSecret": "...",
+  "frequency":    "1d"
 }
 ```
 
-**Step 3 — Done.** Alerts start on the next price check cycle (within 15 minutes).
+`frequency` options: `15min` · `1h` · `4h` · `12h` · `1d` (default: `15min`)  
+`currency` options: `USD` · `EUR` · `GBP` · any supported currency code (default: `USD`)
 
-**To upgrade to lifetime:**
+### Step 3 — Done
 
-1. Send **50 KTA** to the oracle wallet from your **registered wallet address** (shown at `kta-oracle.vercel.app/donate`)
-2. Wait ~0.4 seconds for Keeta to confirm the transaction
-3. Call the upgrade endpoint:
+Alerts start on the next cron cycle — within 15 minutes.
+
+---
+
+## Upgrading to lifetime access
+
+1. Send **50 KTA** to the oracle wallet from your **registered wallet address**
+   *(wallet address shown at [kta-oracle.vercel.app/donate](https://kta-oracle.vercel.app/donate))*
+
+2. Call the upgrade endpoint:
+
+```http
+POST https://kta-oracle.vercel.app/api/alerts/upgrade
+Content-Type: application/json
+
+{ "wallet": "keeta_your_wallet..." }
 ```
-POST /api/alerts/upgrade
-{ "wallet": "your_registered_keeta_wallet" }
+
+3. The oracle verifies your payment on the Keeta chain (~0.4 seconds). Alerts resume on the next cycle.
+
+> Payment must come **from your registered wallet address**. Sending from a different wallet will not be detected.
+
+---
+
+## Changing your settings
+
+Re-register with the same wallet and updated values. Your trial count and paid status are preserved.
+
+```http
+POST https://kta-oracle.vercel.app/api/alerts/register
+Content-Type: application/json
+
+{
+  "wallet":    "keeta_your_wallet...",
+  "platform":  "discord",
+  "webhook":   "https://discord.com/api/webhooks/new...",
+  "frequency": "1d",
+  "currency":  "EUR"
+}
 ```
-4. Oracle verifies the payment on-chain — `paid: true` is set instantly. Alerts resume on the next cron cycle (within 15 minutes).
-
-**Bonus:** The same 50 KTA payment also qualifies for Oracle API Starter tier. After upgrading social alerts, call `activate_subscription` with your wallet address to activate it.
-
-> Payment must come FROM your registered wallet. Sending from a different wallet will not be detected.
 
 ---
 
 ## FAQ
 
-**Do I need a Keeta wallet for the free trial?**
-Yes — your wallet address is your subscriber identity. You need it to upgrade later too. Get one free at the Keeta Network site.
+**Do I need a Keeta wallet for the free trial?**  
+Yes — your wallet address is your subscriber identity and is required to upgrade later. Get one free at [wallet.keeta.com](https://wallet.keeta.com).
 
-**Does this affect my oracle API subscription?**
-No. Social alerts are a separate product. Your MCP/API access is independent.
+**Can I register on multiple platforms?**  
+One subscription per wallet. For alerts on both Discord and Telegram, register with two different wallet addresses.
 
-**Can I register on multiple platforms?**
-One subscription = one platform. If you want alerts on both Discord and Telegram, that would be two subscriptions.
+**When does lifetime access activate?**  
+Within minutes of your transaction — the oracle checks the chain automatically. No action required after sending.
 
-**What if I want to change my webhook URL or frequency?**
-Call `/api/alerts/register` again with the same wallet and updated values. The system detects your existing wallet and updates your record — your trial count and paid status carry over unchanged.
+**Can I use this for my community Discord or Telegram channel?**  
+Yes — that is exactly what it is designed for. One webhook, all your community members see the alerts.
 
-**When does lifetime access activate?**
-The oracle checks the Keeta chain within minutes of your transaction. You don't need to do anything after sending.
-
-**Can I run this on my own community Discord?**
-Yes — that's exactly what it's designed for. One webhook, all your community members see the alerts.
+**Does this affect my oracle API subscription?**  
+No. Social alerts are a separate product. Your MCP/API access tier is independent.
 
 ---
 
-*Powered by KTA Oracle — the payment brain for AI agents.*
-*kta-oracle.vercel.app*
+*Powered by KTA Oracle — the payment brain for AI agents.*  
+*[kta-oracle.vercel.app](https://kta-oracle.vercel.app)*
