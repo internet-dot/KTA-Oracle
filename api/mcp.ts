@@ -25,7 +25,7 @@ import {
   sanitiseWallet, sanitiseCurrency, sanitiseAmount, detectInjection,
   checkSubscription, activateSubscription,
   getTotalCallsServed, fetchMarketData,
-  buildRateReasoning, buildMarketReasoning,
+  buildRateReasoning, buildMarketReasoning, fetchAIReasoning,
   buildExchangeReasoning, buildRailsReasoning, buildComplianceReasoning
 } from "../src/data/keeta-client.js";
 import { CURRENCIES, CURRENCY_CODES, CURRENCY_REGIONS } from "../src/data/currencies.js";
@@ -357,11 +357,13 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
       const qualityScore = diff <= -0.05 ? 10 : diff <= -0.02 ? 8 : diff <= 0.02 ? 6 : diff <= 0.05 ? 4 : 2;
       const quality = qualityScore >= 9 ? "EXCELLENT" : qualityScore >= 7 ? "GOOD" : qualityScore >= 5 ? "NEUTRAL" : qualityScore >= 3 ? "HIGH" : "OVERPRICED";
       const rec = qualityScore >= 7 ? "Convert now — favorable rate" : "Neutral — convert if needed";
+      const rateAIContext = `KTA/${currency} rate quality: ${quality} (${qualityScore}/10). You are KTA-Oracle Agent — an institutional payment intelligence system. Write a precise 2-sentence reasoning note for a treasury professional about this rate window. Be direct and analytical. No buy/sell advice. Do not mention Groq or any AI provider.`;
+      const rateReasoning = (await fetchAIReasoning(rateAIContext)) ?? buildRateReasoning(qualityScore, currency);
       return JSON.stringify({
         currency, rate:`1 KTA = ${live.toFixed(4)} ${currency}`,
         inverse:`1 ${currency} = ${(1/live).toFixed(6)} KTA`,
         quality, quality_score: qualityScore, recommendation: rec,
-        reasoning: buildRateReasoning(qualityScore, currency),
+        reasoning: rateReasoning,
         source: cache.source,
         disclaimer: "Indicative rate. Not financial advice."
       });
@@ -777,7 +779,7 @@ async function handleTool(name: string, args: Record<string, unknown>): Promise<
         },
         source:      md.source,
         fetched_at:  new Date(md.fetchedAt).toISOString(),
-        reasoning:   buildMarketReasoning(md.price_change_24h_pct, md.price_change_7d_pct, md.volume_24h_usd, md.market_cap_usd),
+        reasoning:   (await fetchAIReasoning(`$KTA market: 24h ${md.price_change_24h_pct !== null ? (md.price_change_24h_pct >= 0 ? "+" : "") + md.price_change_24h_pct.toFixed(2) + "%" : "unknown"}, 7d ${md.price_change_7d_pct !== null ? (md.price_change_7d_pct >= 0 ? "+" : "") + md.price_change_7d_pct.toFixed(2) + "%" : "unknown"}, vol/cap ${md.volume_24h_usd !== null && md.market_cap_usd !== null && md.market_cap_usd > 0 ? ((md.volume_24h_usd / md.market_cap_usd) * 100).toFixed(1) + "% of cap" : "unknown"}. You are KTA-Oracle Agent — an institutional payment intelligence system. Write a precise 2-sentence market intelligence note for a treasury professional. Be direct, analytical, data-driven. No buy/sell advice. Do not mention Groq or any AI provider.`)) ?? buildMarketReasoning(md.price_change_24h_pct, md.price_change_7d_pct, md.volume_24h_usd, md.market_cap_usd),
         tip:         "Pair with get_kta_rate for per-currency conversion rates. Use for treasury/portfolio decisions."
       });
     }

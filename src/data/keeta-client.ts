@@ -200,6 +200,34 @@ const RATE_SOURCES = [
   }
 ];
 
+// ── AI REASONING (GROQ) ───────────────────────────────────────────────────────
+// Called per-request for Starter+ subscribers. Falls back silently to the
+// static rule-based builders below if Groq is unavailable or key is not set.
+
+export async function fetchAIReasoning(context: string): Promise<string | null> {
+  const key = process.env.GROQ_API_KEY;
+  if (!key) return null;
+  try {
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method:  "POST",
+      headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model:       "llama-3.1-8b-instant",
+        messages:    [{ role: "user", content: context }],
+        max_tokens:  120,
+        temperature: 0.7,
+      }),
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) return null;
+    const data = await (res as any).json() as { choices?: Array<{ message?: { content?: string } }> };
+    const text = data?.choices?.[0]?.message?.content?.trim() ?? "";
+    if (!text || text.length > 400) return null;
+    if (/\b(buy|sell|guaranteed|invest in this)\b/i.test(text)) return null;
+    return text;
+  } catch { return null; }
+}
+
 // ── REASONING ENGINE ─────────────────────────────────────────────────────────
 // Rule-based reasoning — explains the oracle's conclusions in plain language.
 // Called by both api/mcp.ts and src/index.ts so agents always get context.
