@@ -10,7 +10,7 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KTA Oracle — Social Alerts</title>
+<title>KTA Oracle — Social Agent</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:system-ui,sans-serif; background:#0a0a12; color:#e2e8f0; min-height:100vh; }
@@ -81,11 +81,11 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
 
 <div class="hero">
   <div class="badge">KTA Oracle Agent</div>
-  <h1 style="margin-top:16px">Social Alerts</h1>
-  <p>Live KTA market intelligence from the payment brain of the Keeta Network — delivered to Discord, Telegram, Slack, or X/Twitter on your schedule.</p>
+  <h1 style="margin-top:16px">Social Agent</h1>
+  <p>Live $KTA market intelligence from the payment brain of the Keeta Network — delivered to Discord, Telegram, Slack, or X/Twitter on your schedule.</p>
   <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px">
-    <a href="/onboard" style="background:#4f46e5;color:#fff;padding:10px 22px;border-radius:8px;font-weight:600;text-decoration:none">Get Oracle Access →</a>
-    <a href="/donate"  style="background:#1e1e3f;border:1px solid #2d2d5e;color:#818cf8;padding:10px 22px;border-radius:8px;font-weight:600;text-decoration:none">Support the project</a>
+    <a href="#register" style="background:#4f46e5;color:#fff;padding:10px 22px;border-radius:8px;font-weight:600;text-decoration:none">Register →</a>
+    <a href="#pricing"  style="background:#1e1e3f;border:1px solid #2d2d5e;color:#818cf8;padding:10px 22px;border-radius:8px;font-weight:600;text-decoration:none">See pricing</a>
   </div>
 </div>
 
@@ -155,7 +155,7 @@ Market Cap $17.1M
   </div>
 
   <!-- Plans -->
-  <div class="card">
+  <div class="card" id="pricing">
     <h2>💳 Pricing</h2>
     <p>Start free. Upgrade once if you want to keep going.</p>
     <div class="plan-grid">
@@ -173,7 +173,7 @@ Market Cap $17.1M
   </div>
 
   <!-- How to register -->
-  <div class="card">
+  <div class="card" id="register">
     <h2>🚀 How to register</h2>
 
     <div class="step-row">

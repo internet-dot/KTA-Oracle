@@ -1,4 +1,4 @@
-# KTA Oracle — Social Alerts
+# KTA Oracle — Social Agent
 
 > Live $KTA market intelligence delivered to your Discord, Telegram, Slack, or X/Twitter — automatically, on your schedule.
 

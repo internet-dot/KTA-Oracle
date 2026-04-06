@@ -15,7 +15,7 @@
 |---|---|
 | 📖 | [Full command reference](./HOW-TO-USE.md) |
 | 🔐 | [Security policy](./SECURITY.md) |
-| 📡 | [Social Alerts — Discord · Telegram · Slack · X](https://kta-oracle.vercel.app/alerts) |
+| 📡 | [Social Agent — Discord · Telegram · Slack · X](https://kta-oracle.vercel.app/alerts) |
 | 🌐 | [Live web portal](https://kta-oracle.vercel.app/onboard) |
 | 🟢 | [Live status](https://kta-oracle.vercel.app/status) |
 

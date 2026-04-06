@@ -156,8 +156,8 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
 
   <!-- Social Alerts -->
   <div class="alerts-section">
-    <h2>📡 Social Alerts <span class="coming-soon">Beta</span></h2>
-    <p>Live KTA market intelligence from the payment brain of the Keeta Network — delivered to Discord, Telegram, Slack, or X/Twitter on your schedule. Analyst reasoning on every alert, not just raw numbers.</p>
+    <h2>📡 Social Agent <span class="coming-soon">Beta</span></h2>
+    <p>Live $KTA market intelligence from the payment brain of the Keeta Network — delivered to Discord, Telegram, Slack, or X/Twitter on your schedule. Analyst reasoning on every alert, not just raw numbers.</p>
 
     <div class="alerts-grid">
       <div class="alert-platform">
@@ -207,7 +207,7 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
       </div>
     </div>
     <div style="margin-top:16px;text-align:center">
-      <a href="/alerts" style="display:inline-block;background:#4f46e5;color:#fff;padding:10px 24px;border-radius:8px;font-weight:600;text-decoration:none;font-size:0.9rem">View full Social Alerts guide →</a>
+      <a href="/alerts" style="display:inline-block;background:#4f46e5;color:#fff;padding:10px 24px;border-radius:8px;font-weight:600;text-decoration:none;font-size:0.9rem">View Social Agent →</a>
     </div>
   </div>
 
