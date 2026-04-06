@@ -16,10 +16,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const diff=(live-0.18)/0.18;
   const quality=diff<=-0.05?"EXCELLENT":diff<=-0.02?"GOOD":diff<=0.02?"NEUTRAL":diff<=0.05?"HIGH":"OVERPRICED";
   const rec=diff<=-0.02?"Convert now — favorable":"Neutral — convert if needed";
+  const score=diff<=-0.05?10:diff<=-0.02?8:diff<=0.02?6:diff<=0.05?4:2;
+  const trend=diff<=-0.05?"$KTA is trading significantly below baseline — highly favorable entry for payments and conversions."
+    :diff<=-0.02?"$KTA slightly below baseline — good window to convert or send."
+    :diff<=0.02?"$KTA stable — predictable for treasury and payroll cycles."
+    :diff<=0.05?"$KTA trading above baseline — acceptable for urgent payments, consider waiting for routine ones."
+    :"$KTA elevated — use for time-sensitive payments only, wait for a better rate if possible.";
+  const reasoning=`Rate quality ${quality} (${score}/10). ${trend} ${rec}.`;
   res.json({
     core_statement:"Send money anywhere on earth in 0.4 seconds. No bank account. No approval. Just $KTA.",
     currency:code, rate:`1 KTA = ${live.toFixed(4)} ${code}`, inverse:`1 ${code} = ${(1/live).toFixed(6)} KTA`,
-    quality, recommendation:rec, source,
+    quality, recommendation:rec, reasoning, source,
     keeta:"11.2M TPS | 400ms | Scales to 1B TPS | 190 countries via Visa Direct",
     disclaimer:"Indicative rate. Not financial advice.",
     full_analysis:"Connect via MCP for 30-day context, fee calculator, SDK code",

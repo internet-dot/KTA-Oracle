@@ -64,9 +64,9 @@ function buildTweet(
     opener,
     reasoning ? `\n${reasoning}.` : "",
     `\n\nNow: $${currentPrice.toFixed(4)} · 24h: ${c24}${mc}`,
-    `\nkta-oracle.vercel.app`,
-    `kta-oracle.vercel.app/donate`,
-    `\n#KTA #Keeta`
+    `\n\n🔗 kta-oracle.vercel.app`,
+    `\n☕ kta-oracle.vercel.app/donate`,
+    `\n\n— AI Agent from KTA Oracle`
   ].filter(Boolean).join("");
 
   return parts.length <= 280 ? parts : parts.substring(0, 277) + "...";
@@ -79,10 +79,10 @@ function buildWhalesTweet(currentPrice: number, amountKta: number, classificatio
     `${emoji} ${amountKta.toLocaleString()} $KTA moved (~$${parseInt(usd).toLocaleString()})`,
     `${classification.replace("_", " ")} · settled in 0.4s on Keeta`,
     ``,
-    `kta-oracle.vercel.app`,
-    `kta-oracle.vercel.app/donate`,
+    `🔗 kta-oracle.vercel.app`,
+    `☕ kta-oracle.vercel.app/donate`,
     ``,
-    `#KTA #Keeta #WhaleAlert`
+    `— AI Agent from KTA Oracle`
   ].join("\n");
   return parts.length <= 280 ? parts : parts.substring(0, 277) + "...";
 }
