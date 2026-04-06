@@ -43,7 +43,30 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
   .endpoint a { color:#94a3b8; font-size:0.88rem; text-decoration:none; font-family:monospace; }
   .endpoint a:hover { color:#38bdf8; }
   .footer { text-align:center; padding:40px 24px; color:#475569; font-size:0.85rem; border-top:1px solid #1e1e3f; }
-  @media(max-width:600px) { .price-grid { grid-template-columns:1fr; } .platforms { grid-template-columns:1fr; } .hero h1 { font-size:1.6rem; } }
+  .alerts-section { background:#0f0f1a; border:1px solid #2d2b6e; border-radius:12px; padding:28px; margin-bottom:20px; }
+  .alerts-section h2 { color:#fff; margin-bottom:8px; font-size:1.2rem; font-weight:600; }
+  .alerts-section > p { color:#94a3b8; line-height:1.6; margin-bottom:20px; }
+  .alerts-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:20px; }
+  .alert-platform { background:#1e1b4b; border:1px solid #2d2b6e; border-radius:8px; padding:14px; }
+  .alert-platform .plat-icon { font-size:1.4rem; margin-bottom:6px; display:block; }
+  .alert-platform h3 { font-size:0.9rem; color:#c7d2fe; font-weight:600; margin-bottom:4px; }
+  .alert-platform p { font-size:0.8rem; color:#64748b; margin:0; line-height:1.4; }
+  .freq-section { margin-bottom:20px; }
+  .freq-label { font-size:0.85rem; color:#818cf8; font-weight:600; margin-bottom:10px; }
+  .freq-table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+  .freq-table th { text-align:left; color:#64748b; padding:6px 10px; border-bottom:1px solid #1e1e3f; font-weight:500; }
+  .freq-table td { padding:8px 10px; color:#94a3b8; border-bottom:1px solid #1a1a2e; }
+  .freq-table td:first-child { color:#c7d2fe; font-weight:500; font-family:monospace; }
+  .freq-mode { display:inline-block; padding:2px 8px; border-radius:10px; font-size:0.75rem; font-weight:600; }
+  .freq-event  { background:#1e1b4b; color:#818cf8; }
+  .freq-digest { background:#1e2a1e; color:#4ade80; }
+  .alert-plans { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px; }
+  .alert-plan { background:#1e1b4b; border:1px solid #2d2b6e; border-radius:8px; padding:16px; text-align:center; }
+  .alert-plan .plan-amount { font-size:1.3rem; font-weight:700; color:#818cf8; }
+  .alert-plan .plan-label { font-size:0.78rem; color:#64748b; margin-top:4px; }
+  .alert-plan .plan-detail { font-size:0.82rem; color:#94a3b8; margin-top:8px; line-height:1.4; }
+  .coming-soon { display:inline-block; background:#1e1b4b; color:#818cf8; border:1px solid #2d2b6e; padding:3px 10px; border-radius:4px; font-size:0.73rem; font-weight:600; margin-left:8px; vertical-align:middle; letter-spacing:0.03em; }
+  @media(max-width:600px) { .price-grid,.platforms,.alerts-grid,.alert-plans { grid-template-columns:1fr; } .hero h1 { font-size:1.6rem; } .freq-table { font-size:0.75rem; } }
 </style>
 </head>
 <body>
@@ -127,6 +150,60 @@ export default function handler(_req: VercelRequest, res: VercelResponse) {
         <div class="amount">300 $KTA</div>
         <div class="label">Business / month</div>
         <div class="calls">All tools + priority</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Social Alerts -->
+  <div class="alerts-section">
+    <h2>📡 Social Alerts <span class="coming-soon">Coming Soon</span></h2>
+    <p>Live KTA market intelligence from the payment brain of the Keeta Network — delivered to Discord, Telegram, Slack, or X/Twitter on your schedule. Analyst reasoning on every alert, not just raw numbers.</p>
+
+    <div class="alerts-grid">
+      <div class="alert-platform">
+        <span class="plat-icon">💬</span>
+        <h3>Discord</h3>
+        <p>Colour-coded embeds — green up, red down. Fields for price, move, 24h, cap, and full analyst note.</p>
+      </div>
+      <div class="alert-platform">
+        <span class="plat-icon">✈️</span>
+        <h3>Telegram</h3>
+        <p>Markdown alerts to any channel or group. No character limit — complete analyst reasoning every time.</p>
+      </div>
+      <div class="alert-platform">
+        <span class="plat-icon">🔧</span>
+        <h3>Slack</h3>
+        <p>Webhook alerts for teams. Good for businesses using the oracle in payment or treasury workflows.</p>
+      </div>
+      <div class="alert-platform">
+        <span class="plat-icon">𝕏</span>
+        <h3>X / Twitter</h3>
+        <p>Posts to your own account. Compressed to fit 280 chars — skipped entirely if it can't fit cleanly.</p>
+      </div>
+    </div>
+
+    <div class="freq-section">
+      <div class="freq-label">Choose your frequency</div>
+      <table class="freq-table">
+        <tr><th>Interval</th><th>Mode</th><th>When it fires</th></tr>
+        <tr><td>15min</td><td><span class="freq-mode freq-event">Event</span></td><td>Only on ±5% price moves</td></tr>
+        <tr><td>1h</td><td><span class="freq-mode freq-event">Event</span></td><td>±5% moves, max once per hour</td></tr>
+        <tr><td>4h</td><td><span class="freq-mode freq-event">Event</span></td><td>±5% moves, max once per 4 hours</td></tr>
+        <tr><td>12h</td><td><span class="freq-mode freq-digest">Digest</span></td><td>Always — summary every 12 hours</td></tr>
+        <tr><td>1d</td><td><span class="freq-mode freq-digest">Digest</span></td><td>Always — one daily summary</td></tr>
+      </table>
+    </div>
+
+    <div class="alert-plans">
+      <div class="alert-plan">
+        <div class="plan-amount">Free</div>
+        <div class="plan-label">Trial</div>
+        <div class="plan-detail">100 alerts included<br>No wallet needed to start</div>
+      </div>
+      <div class="alert-plan">
+        <div class="plan-amount">50 $KTA</div>
+        <div class="plan-label">Lifetime</div>
+        <div class="plan-detail">One-time payment<br>No renewals · Alerts forever</div>
       </div>
     </div>
   </div>
