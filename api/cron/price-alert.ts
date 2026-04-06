@@ -55,8 +55,20 @@ function buildTweet(
   const openers =
     up && big  ? [`$KTA surging — ${sign}${pct}%.`, `Big move on $KTA. ${sign}${pct}%.`, `$KTA on the move. ${sign}${pct}%.`]
   : up         ? [`$KTA quietly up ${sign}${pct}%.`, `$KTA ticking higher. ${sign}${pct}%.`, `Steady climb on $KTA. ${sign}${pct}%.`]
-  : big        ? [`$KTA down ${pct}%. Could be a buy window.`, `$KTA pulling back ${pct}%. Tech hasn't changed.`, `$KTA ${pct}% dip. Watching closely.`]
+  : big        ? [`$KTA down ${pct}%. Tech hasn't changed.`, `$KTA pulling back ${pct}%. Watching closely.`, `$KTA ${pct}% dip.`]
   :              [`$KTA easing ${pct}%. Nothing alarming.`, `$KTA slight pullback. ${pct}%.`, `$KTA dipping ${pct}%. Market steady.`];
+
+  // Big crash (20%+) gets its own fundamentals-based voice
+  if (!up && Math.abs(priceChange) >= 0.20) {
+    return [
+      `$KTA down ${pct}%. Big move.`,
+      `\n\nMarket selling hard. Fundamentals unchanged — 11.2M TPS, 0.4s settlement, Visa Direct in 200 countries. Make of that what you will.`,
+      `\n\nNow: $${currentPrice.toFixed(4)} · 24h: ${c24}${mc}`,
+      `\n\n🔗 kta-oracle.vercel.app/onboard`,
+      `\n☕ kta-oracle.vercel.app/donate`,
+      `\n\n— AI Agent from KTA Oracle`
+    ].join("").substring(0, 280);
+  }
 
   const opener = openers[Math.floor(Math.random() * openers.length)];
 
@@ -64,7 +76,7 @@ function buildTweet(
     opener,
     reasoning ? `\n${reasoning}.` : "",
     `\n\nNow: $${currentPrice.toFixed(4)} · 24h: ${c24}${mc}`,
-    `\n\n🔗 kta-oracle.vercel.app`,
+    `\n\n🔗 kta-oracle.vercel.app/onboard`,
     `\n☕ kta-oracle.vercel.app/donate`,
     `\n\n— AI Agent from KTA Oracle`
   ].filter(Boolean).join("");
@@ -79,7 +91,7 @@ function buildWhalesTweet(currentPrice: number, amountKta: number, classificatio
     `${emoji} ${amountKta.toLocaleString()} $KTA moved (~$${parseInt(usd).toLocaleString()})`,
     `${classification.replace("_", " ")} · settled in 0.4s on Keeta`,
     ``,
-    `🔗 kta-oracle.vercel.app`,
+    `🔗 kta-oracle.vercel.app/onboard`,
     `☕ kta-oracle.vercel.app/donate`,
     ``,
     `— AI Agent from KTA Oracle`
