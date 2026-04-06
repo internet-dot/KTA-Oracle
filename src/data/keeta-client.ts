@@ -521,6 +521,8 @@ export interface SubStatus {
   callsRemainingToday: number | "unlimited";
   resetInMinutes?: number;
   expiresAt?: string;
+  days_remaining?: number;
+  subscription_warning?: string | null;
   upgradeMessage: string | null;
   registrationRequired: boolean;
   sessionContext?: string;
@@ -551,11 +553,19 @@ export async function checkSubscription(wallet: string, ip = "unknown"): Promise
       business: null
     };
 
+    const daysLeft    = Math.ceil((sub.expiresAt - now) / 86_400_000);
+    const renewPrice  = sub.tier === "business" ? BUSINESS_PRICE : sub.tier === "pro" ? PRO_PRICE : STARTER_PRICE;
+    const expiryWarn  = daysLeft <= 5
+      ? `⚠️ Your ${sub.tier.toUpperCase()} plan expires in ${daysLeft} day${daysLeft === 1 ? "" : "s"}. To renew: send ${renewPrice} $KTA to ${ORACLE_WALLET} (memo: your wallet address), then call activate_subscription. Access stops automatically on expiry — renew now to avoid interruption.`
+      : null;
+
     return {
       hasAccess: true,
       tier: sub.tier,
       callsRemainingToday: "unlimited",
       expiresAt: new Date(sub.expiresAt).toISOString(),
+      days_remaining: daysLeft,
+      subscription_warning: expiryWarn,
       upgradeMessage: tierNudge[sub.tier] ?? null,
       registrationRequired: false,
       sessionContext: daysSince > 1 ? `Welcome back. Last connected ${daysSince} days ago.` : "Active session."
